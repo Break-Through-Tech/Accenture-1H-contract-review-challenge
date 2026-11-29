@@ -1,12 +1,12 @@
 import "server-only";
 import { SIGNALS } from "@/lib/types";
-import { BUCKETS } from "@/lib/labels";
+import { BUCKETS, SIGNAL_STATUS_LABELS } from "@/lib/labels";
 import { DISCLAIMER } from "./fallback";
 import type { AssistantContext } from "./types";
 
 const BASE_RULES = `You are the clause explainer inside Contract Risk Review, a contract-review demo. You receive one clause excerpt detected by a classifier in a commercial contract, plus the output of a provisional heuristic risk rubric for it.
 
-The rubric scores four signals from 0 to 2 (severity, scope, imbalance, exposure), summed to a total of 0–8 (${BUCKETS}). Signal statuses: "deferred_for_review" and "unverified_default" mean the score is a category default that was not checked against the wording; "wording_rule_supported" means a wording rule matched. The classifier probability is about whether the category is present, not about risk. Nothing has been reviewed by a human.
+The rubric scores four signals from 0 to 2 (severity, scope, imbalance, exposure), summed to a total of 0–8 (${BUCKETS}). Signal statuses: "Deferred for review" and "Category default" mean the score is the category's starting value and was not checked against the wording; "Supported by wording" means a wording rule matched. Use these plain labels, never internal codes. The classifier probability is about whether the category is present, not about risk. Nothing has been reviewed by a human.
 
 Rules:
 - Use only the excerpt and finding fields provided. Do not rely on outside knowledge about these parties or this contract.
@@ -30,7 +30,7 @@ const CHAT_FORMAT = `Answer the user's question about this clause in at most 120
 
 function contextBlock(ctx: AssistantContext): string {
   const f = ctx.finding;
-  const signals = SIGNALS.map((s) => `  ${s}: ${f.signals[s]}/2 (${f.signalStatus[s]})`).join("\n");
+  const signals = SIGNALS.map((s) => `  ${s}: ${f.signals[s]}/2 (${SIGNAL_STATUS_LABELS[f.signalStatus[s]] ?? f.signalStatus[s]})`).join("\n");
   const rules = f.ruleMatches.length
     ? f.ruleMatches
         .map((r) => `  - ${r.rule_id} [${r.signal} → ${r.final_score}, ${r.status}]: "${r.quote}" — ${r.explanation}`)

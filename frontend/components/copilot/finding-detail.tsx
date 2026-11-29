@@ -156,8 +156,9 @@ function SignalRow({ signal, value, start, status }: { signal: Signal; value: nu
   const isDefault = !supported && isCategoryDefault(status);
   const fill = supported ? "bg-primary" : isDefault ? "bg-muted-foreground/45" : "bg-risk-review/70";
   const label = SIGNAL_STATUS_LABELS[status] ?? (supported ? "Supported by wording" : humanize(status));
+  const shortLabel = supported ? "Wording" : isDefault ? "Default" : status === "deferred_for_review" ? "Deferred" : label;
   return (
-    <div className="grid grid-cols-[6.5rem_auto_1fr] items-center gap-3">
+    <div className="grid grid-cols-[6rem_auto_minmax(0,1fr)] items-center gap-2.5">
       <Tooltip>
         <TooltipTrigger asChild>
           <button type="button" className="inline-flex items-center gap-1 text-left text-sm decoration-dotted underline-offset-4 hover:underline">
@@ -186,10 +187,11 @@ function SignalRow({ signal, value, start, status }: { signal: Signal; value: nu
           isDefault && "border border-dashed text-muted-foreground",
           !supported && !isDefault && "bg-risk-review-bg text-risk-review",
         )}
-        title={start !== value ? `Category starting score ${start}/2` : undefined}
+        title={start !== value ? `${label} · category starting score ${start}/2` : label}
+        aria-label={label}
       >
         {supported ? <BadgeCheck className="size-3" /> : isDefault ? <CircleDashed className="size-3" /> : <Flag className="size-3" />}
-        {label}
+        {shortLabel}
       </span>
     </div>
   );

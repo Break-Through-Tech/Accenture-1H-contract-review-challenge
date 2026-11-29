@@ -1,0 +1,12 @@
+# torch is installed separately from the CPU wheel index (see Dockerfile):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface-hub==0.36.2
+numpy==2.4.6
+pandas==3.1.1
+pyarrow==26.0.1
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn==0.55.0

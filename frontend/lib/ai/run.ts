@@ -81,7 +81,7 @@ export async function runAssistant({ request, route, ctx, system, messages, fall
   if (!reservation) return textResponse(fallback("budget_exhausted"), "fallback", "budget_exhausted", 429);
 
   const stream = getClient().messages.stream(
-    { model: AI_MODEL, max_tokens: maxTokens, system, messages, output_config: { effort: "low" } },
+    { model: AI_MODEL, max_tokens: maxTokens, system, messages, thinking: { type: "disabled" }, output_config: { effort: "low" } },
     { signal: request.signal },
   );
   // Subscribe before awaiting the connection so no early events are dropped.

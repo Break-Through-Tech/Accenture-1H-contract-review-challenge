@@ -5,7 +5,7 @@ import { Loader2Icon, SendHorizontalIcon, SparklesIcon, SquareIcon } from "lucid
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AI_REASON_HEADER, AI_SOURCE_HEADER, type AiReason, type AiSource, type ChatTurn } from "@/lib/ai/types";
 import type { Finding } from "@/lib/types";
@@ -114,15 +114,13 @@ function AssistantCard({ contractId, contractTitle, contractType, finding, excer
         </CardTitle>
         <CardDescription>Grounded in this excerpt and its rubric scores. Runs only when you ask.</CardDescription>
         {origin && (
-          <CardAction>
-            <Badge variant={origin.source === "claude" ? "secondary" : "outline"}>
-              {origin.source === "claude"
-                ? "Powered by Claude Haiku 5.5"
-                : origin.reason === "not_configured"
-                  ? "Offline explanation (AI not configured)"
-                  : "Offline explanation"}
-            </Badge>
-          </CardAction>
+          <Badge variant={origin.source === "claude" ? "secondary" : "outline"} className="mt-1 w-fit">
+            {origin.source === "claude"
+              ? "Powered by Claude Haiku 5.5"
+              : origin.reason === "not_configured"
+                ? "Offline explanation (AI not configured)"
+                : "Offline explanation"}
+          </Badge>
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
