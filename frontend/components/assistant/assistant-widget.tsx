@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Loader2Icon, RotateCcwIcon, SendHorizontalIcon, SparklesIcon, SquareIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,44 @@ import { AI_SOURCE_HEADER, type ChatTurn, type PageContext } from "@/lib/ai/type
 import { cn } from "@/lib/utils";
 
 const MAX_HISTORY = 6;
+
+// Where the user dragged the launcher, as offsets from the bottom-right corner, kept in localStorage.
+type Offset = { x: number; y: number };
+const POS_KEY = "ask-ai-position";
+const DEFAULT_OFFSET: Offset = { x: 16, y: 16 };
+const posListeners = new Set<() => void>();
+
+function subscribePos(cb: () => void) {
+  posListeners.add(cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    posListeners.delete(cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+function readPos(): string | null {
+  try {
+    return localStorage.getItem(POS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writePos(pos: Offset) {
+  try {
+    localStorage.setItem(POS_KEY, JSON.stringify(pos));
+  } catch {}
+  posListeners.forEach((cb) => cb());
+}
+
+function parsePos(raw: string | null): Offset {
+  try {
+    const v = raw ? (JSON.parse(raw) as Partial<Offset>) : null;
+    if (v && Number.isFinite(v.x) && Number.isFinite(v.y)) return { x: v.x!, y: v.y! };
+  } catch {}
+  return DEFAULT_OFFSET;
+}
 
 function pageLabel(path: string): string {
   if (path === "/") return "Triage dashboard";
@@ -38,6 +76,23 @@ export function AssistantWidget({ published }: { published: PageContext | null }
   const abortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const savedPos = useSyncExternalStore(subscribePos, readPos, () => null);
+  const [dragPos, setDragPos] = useState<Offset | null>(null);
+  const pos = useMemo(() => dragPos ?? parsePos(savedPos), [dragPos, savedPos]);
+  const dragRef = useRef<{ px: number; py: number; x: number; y: number; w: number; h: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  function dragTo(e: PointerEvent<HTMLButtonElement>): Offset | null {
+    const d = dragRef.current;
+    if (!d) return null;
+    const dx = e.clientX - d.px;
+    const dy = e.clientY - d.py;
+    if (!d.moved && Math.hypot(dx, dy) < 5) return null;
+    d.moved = true;
+    const clamp = (v: number, max: number) => Math.min(Math.max(v, 8), Math.max(8, max));
+    return { x: clamp(d.x - dx, window.innerWidth - d.w - 8), y: clamp(d.y - dy, window.innerHeight - d.h - 8) };
+  }
 
   const page: PageContext = published?.path === pathname ? published : { path: pathname, label: pageLabel(pathname), details: "" };
   const hasContract = page.details !== "";
@@ -107,8 +162,45 @@ export function AssistantWidget({ published }: { published: PageContext | null }
   if (!open) {
     return (
       <Button
-        onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-50 h-11 rounded-full px-4 shadow-lg"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          dragRef.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y, w: r.width, h: r.height, moved: false };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const next = dragTo(e);
+          if (next) setDragPos(next);
+        }}
+        onPointerUp={(e) => {
+          const next = dragTo(e);
+          const moved = dragRef.current?.moved;
+          dragRef.current = null;
+          if (!moved) return;
+          suppressClick.current = true;
+          writePos(next ?? pos);
+          setDragPos(null);
+        }}
+        onPointerCancel={() => {
+          dragRef.current = null;
+          setDragPos(null);
+        }}
+        onClick={() => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            return;
+          }
+          setOpen(true);
+        }}
+        style={{
+          right: `clamp(0.5rem, ${pos.x}px, calc(100vw - 7.5rem))`,
+          bottom: `clamp(0.5rem, ${pos.y}px, calc(100svh - 3.5rem))`,
+        }}
+        className={cn(
+          "fixed z-50 h-11 touch-none rounded-full px-4 shadow-lg select-none",
+          dragPos ? "cursor-grabbing" : "cursor-grab",
+        )}
+        title="Ask AI · drag to move"
         aria-label="Ask AI about this page or anything else"
       >
         <SparklesIcon data-icon="inline-start" aria-hidden />
@@ -122,7 +214,11 @@ export function AssistantWidget({ published }: { published: PageContext | null }
       role="dialog"
       aria-label="Ask AI"
       onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-      className="fixed right-4 bottom-4 z-50 flex h-[min(36rem,calc(100svh-2rem))] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl"
+      style={{
+        right: `clamp(0.5rem, ${pos.x}px, calc(100vw - min(25rem, 100vw - 2rem) - 0.5rem))`,
+        bottom: `clamp(0.5rem, ${pos.y}px, calc(100svh - min(36rem, 100svh - 2rem) - 0.5rem))`,
+      }}
+      className="fixed z-50 flex h-[min(36rem,calc(100svh-2rem))] w-[min(25rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl"
     >
       <header className="flex items-start gap-2 border-b px-4 py-3">
         <div className="min-w-0 flex-1">

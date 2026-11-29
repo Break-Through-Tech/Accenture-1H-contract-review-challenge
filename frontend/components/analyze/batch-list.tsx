@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Clock, FileText, Loader2, TriangleAlert, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Clock, FileText, HardDrive, Loader2, TriangleAlert, X } from "lucide-react";
 import type { ContractDetail } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -42,7 +42,7 @@ function sourceLabel(item: BatchItem) {
   return parts.join(" · ");
 }
 
-function Status({ item, now }: { item: BatchItem; now: number }) {
+function Status({ item, now, saved }: { item: BatchItem; now: number; saved: boolean }) {
   switch (item.phase) {
     case "extracting":
       return (
@@ -73,9 +73,16 @@ function Status({ item, now }: { item: BatchItem; now: number }) {
       );
     case "done":
       return (
-        <span className="inline-flex items-center gap-1.5 text-foreground">
-          <CircleCheck className="size-3.5 text-primary" aria-hidden /> Done
-          {item.durationMs != null && <span className="tabular-nums text-muted-foreground">{formatDuration(item.durationMs)}</span>}
+        <span className="flex flex-col gap-0.5">
+          <span className="inline-flex items-center gap-1.5 text-foreground">
+            <CircleCheck className="size-3.5 text-primary" aria-hidden /> Done
+            {item.durationMs != null && <span className="tabular-nums text-muted-foreground">{formatDuration(item.durationMs)}</span>}
+          </span>
+          {saved && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <HardDrive className="size-3" aria-hidden /> Saved on this device
+            </span>
+          )}
         </span>
       );
     case "error":
@@ -91,11 +98,13 @@ export function BatchList({
   items,
   now,
   busy,
+  saved,
   onRemove,
 }: {
   items: BatchItem[];
   now: number;
   busy: boolean;
+  saved: boolean;
   onRemove: (key: string) => void;
 }) {
   return (
@@ -144,7 +153,7 @@ export function BatchList({
                   {item.text != null ? item.text.length.toLocaleString() : "—"}
                 </TableCell>
                 <TableCell className="text-sm">
-                  <Status item={item} now={now} />
+                  <Status item={item} now={now} saved={saved} />
                 </TableCell>
                 <TableCell className="pr-4">
                   <Button

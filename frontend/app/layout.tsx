@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnalyzeProvider } from "@/components/analyze/analyze-provider";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AssistantProvider } from "@/components/assistant/assistant-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -20,12 +21,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <TooltipProvider delayDuration={150}>
-          <AssistantProvider>
-            <SidebarProvider>
-              <AppSidebar />
-              <SidebarInset>{children}</SidebarInset>
-            </SidebarProvider>
-          </AssistantProvider>
+          <AnalyzeProvider>
+            <AssistantProvider>
+              <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset>{children}</SidebarInset>
+              </SidebarProvider>
+            </AssistantProvider>
+          </AnalyzeProvider>
         </TooltipProvider>
         <Toaster />
       </body>
