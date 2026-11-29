@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { ContractWorkspace } from "@/components/copilot/contract-workspace";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { analyzeContract, getInferenceUrl, InferenceAbortedError, InferenceError } from "@/lib/inference-client";
+import { ANALYZE_TIMEOUT_MS, analyzeContract, getInferenceUrl, InferenceAbortedError, InferenceError } from "@/lib/inference-client";
+import { clearSavedAnalyses, deleteSavedAnalysis, listSavedAnalyses, saveAnalysis, type SavedAnalysis } from "@/lib/saved-analyses";
 import { BatchList, formatDuration, type BatchItem } from "./batch-list";
 import { DropZone } from "./drop-zone";
 import { extractFile, fileKind, MAX_FILE_BYTES, MAX_FILES, MIN_ANALYZABLE_CHARS, normalizeText, titleFromFilename } from "./extract-text";
@@ -30,6 +31,21 @@ function analyzable(item: BatchItem) {
   return item.phase === "ready" || item.phase === "error";
 }
 
+// Finished (saved) contracts don't count toward the batch limit.
+const unfinished = (list: BatchItem[]) => list.filter((it) => it.phase !== "done").length;
+
+function fromSaved(rec: SavedAnalysis): BatchItem {
+  const { key, name, title, kind, size, pages, durationMs, result } = rec;
+  return { key, name, title, kind, size, pages, durationMs, result, text: result.text, phase: "done" };
+}
+
+function persist(item: BatchItem, result: NonNullable<BatchItem["result"]>, durationMs: number) {
+  const { key, name, title, kind, size, pages } = item;
+  saveAnalysis({ key, name, title, kind, size, pages, durationMs, savedAt: Date.now(), result }).catch(() =>
+    toast.error(`Could not save “${title}” in this browser`, { description: "It stays visible until you leave this page." }),
+  );
+}
+
 export function AnalyzeWorkbench() {
   const { state: service, retry } = useModelService();
   const host = hostOf(getInferenceUrl());
@@ -47,6 +63,20 @@ export function AnalyzeWorkbench() {
   useEffect(() => () => controllerRef.current?.abort(), []);
 
   useEffect(() => {
+    let live = true;
+    listSavedAnalyses()
+      .then((saved) => {
+        if (!live || !saved.length) return;
+        setItems((prev) => [...saved.filter((r) => !prev.some((p) => p.key === r.key)).map(fromSaved), ...prev]);
+        setSelectedKey((k) => k ?? saved.at(-1)!.key);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!run) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -59,7 +89,7 @@ export function AnalyzeWorkbench() {
   const addFiles = useCallback(
     (files: File[]) => {
       const rejected: string[] = [];
-      const room = MAX_FILES - itemsRef.current.length;
+      const room = MAX_FILES - unfinished(itemsRef.current);
       const accepted: { file: File; item: BatchItem }[] = [];
       for (const file of files) {
         const kind = fileKind(file);
@@ -108,7 +138,7 @@ export function AnalyzeWorkbench() {
   );
 
   const addPaste = useCallback((title: string, raw: string) => {
-    if (itemsRef.current.length >= MAX_FILES) {
+    if (unfinished(itemsRef.current) >= MAX_FILES) {
       toast.error(`Batch limit is ${MAX_FILES} items`);
       return;
     }
@@ -119,11 +149,15 @@ export function AnalyzeWorkbench() {
   const removeItem = useCallback((key: string) => {
     setItems((prev) => prev.filter((it) => it.key !== key));
     setSelectedKey((k) => (k === key ? null : k));
+    deleteSavedAnalysis(key).catch(() => {});
   }, []);
 
   const clearAll = () => {
+    const saved = itemsRef.current.filter((it) => it.phase === "done").length;
+    if (saved && !window.confirm(`Remove all items, including ${saved} saved result${saved === 1 ? "" : "s"}, from this browser?`)) return;
     setItems([]);
     setSelectedKey(null);
+    clearSavedAnalyses().catch(() => {});
   };
 
   const startRun = async () => {
@@ -149,7 +183,9 @@ export function AnalyzeWorkbench() {
         // The workspace resets on contract.id, so ids must be unique within the batch even if the service reuses one.
         const taken = itemsRef.current.some((it) => it.key !== item.key && it.result?.id === raw.id);
         const result = taken ? { ...raw, id: item.key } : raw;
-        patch(item.key, { phase: "done", result, durationMs: Date.now() - startedAt });
+        const durationMs = Date.now() - startedAt;
+        patch(item.key, { phase: "done", result, durationMs });
+        persist(item, result, durationMs);
         done++;
         setSelectedKey((k) => k ?? item.key);
       } catch (err) {
@@ -220,13 +256,14 @@ export function AnalyzeWorkbench() {
           <h2 id="upload-heading" className="sr-only">
             Add contracts
           </h2>
-          <DropZone onFiles={addFiles} onPaste={addPaste} remaining={MAX_FILES - items.length} />
+          <DropZone onFiles={addFiles} onPaste={addPaste} remaining={MAX_FILES - unfinished(items)} />
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
             <span>
               Files are read in your browser. Extracted text is sent to the model service{host && ` (${host})`} for analysis
               and is not stored by this site. If you use the AI assistant on a finding, that clause excerpt is sent to this
-              site&rsquo;s AI endpoint. Results live only in this tab and are gone when you close it.
+              site&rsquo;s AI endpoint. Finished results are saved in this browser only (not on any server) and stay until you
+              remove them.
             </span>
           </p>
         </section>
@@ -239,7 +276,8 @@ export function AnalyzeWorkbench() {
                   Batch
                 </h2>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {items.length} of {MAX_FILES} · processed one at a time, usually a few seconds to a minute per contract
+                  {unfinished(items)} of {MAX_FILES} waiting · processed one at a time, usually a few seconds to a minute per
+                  contract
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -272,11 +310,14 @@ export function AnalyzeWorkbench() {
                   </p>
                   {current?.startedAt && (
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      {formatDuration(now - current.startedAt)} elapsed · times out at 3:00
+                      {formatDuration(now - current.startedAt)} elapsed · times out at {formatDuration(ANALYZE_TIMEOUT_MS)}
                     </span>
                   )}
                 </div>
                 <Progress value={((run.index - 1) / run.total) * 100} aria-label="Batch progress" />
+                <p className="text-xs text-muted-foreground">
+                  Stay on this page until the batch finishes; each finished contract is saved as soon as it is done.
+                </p>
               </div>
             )}
 

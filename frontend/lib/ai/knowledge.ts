@@ -40,7 +40,7 @@ ${rows.join("\n")}`;
 
 export const SITE_KNOWLEDGE = `<app>
 Contract Risk Review is a student project (Break Through Tech AI × Accenture, challenge 1H): Legal-BERT detects which of 41 CUAD clause categories appear in a contract, then a provisional four-signal rubric triages risk.
-Pages: Triage dashboard (/) ranks contracts; Contract copilot (/contracts/<id>) shows the text with highlighted evidence groups, a clause navigator, signal breakdown and a per-clause AI explainer; Analyze (/analyze) lets users upload or paste new contracts, sent to a Hugging Face Space running the model; Model performance (/model); Methodology (/methodology).
+Pages: Triage dashboard (/) ranks contracts; Contract copilot (/contracts/<id>) shows the text with highlighted evidence groups, a clause navigator, signal breakdown and a per-clause AI explainer; Analyze (/analyze) lets users upload or paste new contracts, sent to a Hugging Face Space running the model (finished results are saved only in the user's own browser, not on any server, until they remove them); Model performance (/model); Methodology (/methodology).
 Risk rubric: each clause finding gets four signals scored 0–2 (severity, scope, imbalance, exposure), summed to 0–8 (${BUCKETS}). Most signal scores are category defaults or deferred for review, not checked against the wording; a few are supported by wording rules. A contract's triage score comes from its findings eligible for primary triage; with none, the contract is marked Review Required. Categories the model did not detect are listed as "Not detected — review", never as a penalty. Nothing has been reviewed by a human.
 </app>
 <model>

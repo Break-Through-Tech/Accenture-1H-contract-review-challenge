@@ -6,7 +6,7 @@ A reviewer-facing frontend for the Accenture 1H project: Legal-BERT clause detec
 | --- | --- |
 | `/` Triage dashboard | KPIs, the ranked review queue (search, filter, sort), distributions of clause scores and signal status |
 | `/contracts/[id]` Contract copilot | Full contract text with evidence groups highlighted, clause navigator, four-signal breakdown, rule matches, review flags, "Not detected — review" list, AI explanation |
-| `/analyze` Analyze contracts | Batch upload (.txt / .pdf / paste) sent to the model service; results open in the same copilot view |
+| `/analyze` Analyze contracts | Batch upload (.txt / .pdf / paste) sent to the model service; results open in the same copilot view and are saved in the browser (IndexedDB, `lib/saved-analyses.ts`) until removed |
 | `/model` Model performance | Final model metrics, baselines, per-category F1, experiments, training curve |
 | `/methodology` Methodology | Pipeline, rubric explorer, glossary, limitations, provenance |
 
