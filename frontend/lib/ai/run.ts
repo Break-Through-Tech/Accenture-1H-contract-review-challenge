@@ -14,7 +14,7 @@ import {
   usageCostUsd,
 } from "./budget";
 import { DISCLAIMER } from "./fallback";
-import { AI_REASON_HEADER, AI_SOURCE_HEADER, type AiReason, type AiSource, type AssistantContext, type ChatTurn } from "./types";
+import { AI_REASON_HEADER, AI_SOURCE_HEADER, type AiReason, type AiSource, type ChatTurn } from "./types";
 
 export function textResponse(body: string | ReadableStream<Uint8Array>, source: AiSource, reason: AiReason, status = 200) {
   return new Response(body, {
@@ -60,22 +60,24 @@ function logError(route: string, err: unknown) {
 
 interface RunOptions {
   request: Request;
-  route: "explain" | "chat";
-  ctx: AssistantContext;
+  route: "explain" | "chat" | "assistant";
+  /** Identifies the grounding context in the response cache key. */
+  cacheScope: unknown[];
   system: string;
   messages: ChatTurn[];
   fallback: (reason: AiReason) => string;
+  maxTokens?: number;
 }
 
-export async function runAssistant({ request, route, ctx, system, messages, fallback }: RunOptions): Promise<Response> {
-  const key = cacheKey([route, ctx.contractId, ctx.finding.evidenceId, ctx.finding.index, messages]);
+export async function runAssistant({ request, route, cacheScope, system, messages, fallback, maxTokens: maxTokensOverride }: RunOptions): Promise<Response> {
+  const key = cacheKey([route, ...cacheScope, messages]);
   const cached = cacheGet(key);
   if (cached) return textResponse(cached, "claude", "cached");
 
   if (!aiEnabled()) return textResponse(fallback("not_configured"), "fallback", "not_configured");
   if (!takeRateLimit(clientIp(request))) return textResponse(fallback("rate_limited"), "fallback", "rate_limited", 429);
 
-  const maxTokens = aiConfig.maxOutputTokens();
+  const maxTokens = maxTokensOverride ?? aiConfig.maxOutputTokens();
   const inputChars = system.length + messages.reduce((n, m) => n + m.content.length, 0);
   const reservation = reserveSpend(estimateCostUsd(inputChars, maxTokens));
   if (!reservation) return textResponse(fallback("budget_exhausted"), "fallback", "budget_exhausted", 429);

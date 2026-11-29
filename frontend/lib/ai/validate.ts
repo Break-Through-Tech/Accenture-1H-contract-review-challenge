@@ -1,6 +1,6 @@
 import "server-only";
 import { SIGNALS, type ClauseLevel, type Signal } from "@/lib/types";
-import type { AssistantContext, ChatTurn, FindingInput, FindingRuleMatch } from "./types";
+import type { AssistantContext, ChatTurn, FindingInput, FindingRuleMatch, PageContext } from "./types";
 
 export const MAX_EXCERPT_CHARS = 6000;
 export const MAX_CHAT_TURNS = 6;
@@ -115,4 +115,13 @@ export function parseMessages(v: unknown): Result<ChatTurn[]> {
     return { ok: false, error: "the last message must be a non-empty user question" };
   }
   return { ok: true, value: turns };
+}
+
+export const MAX_PAGE_DETAILS_CHARS = 8000;
+
+export function parsePageContext(v: unknown): Result<PageContext> {
+  if (!isObject(v)) return { ok: false, error: "page must be an object" };
+  const path = str(v.path, 200);
+  if (!path) return { ok: false, error: "page.path is required" };
+  return { ok: true, value: { path, label: str(v.label, 200) ?? "", details: str(v.details, MAX_PAGE_DETAILS_CHARS) ?? "" } };
 }

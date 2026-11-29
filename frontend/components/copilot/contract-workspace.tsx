@@ -7,6 +7,7 @@ import { LEVEL_STYLES, humanize } from "@/lib/labels";
 import type { ClauseLevel, ContractDetail, Finding } from "@/lib/types";
 import { RiskBadge } from "@/components/risk-badge";
 import { AiAssistant } from "@/components/copilot/ai-assistant";
+import { usePublishAssistantPage } from "@/components/assistant/assistant-provider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ClauseNavigator, DEFAULT_FILTERS, type NavigatorFilters } from "./clause-navigator";
 import { DocumentViewer, type FocusRequest } from "./document-viewer";
@@ -97,6 +98,11 @@ function Workspace({ contract, source }: { contract: ContractDetail; source: Sou
       : null;
   const ungrouped = useMemo(() => contract.findings.filter((f) => f.groupId == null).length, [contract.findings]);
   const presentLevels = LEVEL_ORDER.filter((l) => levelCounts[l] > 0);
+  const assistantDetails = useMemo(
+    () => describeForAssistant(contract, source, selectedFinding, excerpt),
+    [contract, source, selectedFinding, excerpt],
+  );
+  usePublishAssistantPage(contract.company || contract.title, assistantDetails);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col xl:max-h-svh">
@@ -266,4 +272,35 @@ function EmptyDetail({ hasGroups }: { hasGroups: boolean }) {
       </p>
     </div>
   );
+}
+
+const clip = (s: string, n: number) => {
+  const flat = s.replace(/\s+/g, " ").trim();
+  return flat.length > n ? `${flat.slice(0, n)}…` : flat;
+};
+
+/** Plain-text summary of the open contract for the site-wide assistant (capped server-side at 8,000 chars). */
+function describeForAssistant(contract: ContractDetail, source: Source, finding: Finding | null, excerpt: string | null): string {
+  const t = contract.triage;
+  const groups = [...contract.groups]
+    .sort(compareByRisk)
+    .slice(0, 20)
+    .map((g) => `- ${g.level} ${g.score}/8: ${g.categories.join(", ")} — "${clip(contract.text.slice(g.start, g.end), 160)}"`);
+  const lines = [
+    `Contract open in the copilot: ${contract.title}`,
+    `Company: ${contract.company}; type: ${contract.contractType}; source: ${source === "uploaded" ? "uploaded by the user and analyzed just now" : "CUAD validation set"}; ${contract.text.length.toLocaleString("en-US")} characters.`,
+    `Triage: ${t.level}${t.score == null ? "" : ` ${t.score}/8`}; evidence groups high ${t.highGroups}, medium ${t.mediumGroups}, low ${t.lowGroups}; ${t.findingCount} findings.`,
+    `Detected categories: ${contract.detectedCategories.join(", ") || "none"}.`,
+    `Not detected (listed for review, not a penalty): ${contract.notDetected.map((n) => n.category).join(", ") || "none"}.`,
+    `Evidence groups, riskiest first (${contract.groups.length} total, up to 20 shown):`,
+    ...groups,
+  ];
+  if (finding) {
+    const signals = (["severity", "scope", "imbalance", "exposure"] as const).map((s) => `${s} ${finding.signals[s]}/2`).join(", ");
+    lines.push(
+      `Clause the user has selected: ${humanize(finding.category)} — ${finding.level} ${finding.total}/8 (${signals}); needs review: ${finding.needsReview ? "yes" : "no"}.`,
+      `Selected clause text: "${clip(excerpt ?? "", 1200)}"`,
+    );
+  }
+  return lines.join("\n");
 }

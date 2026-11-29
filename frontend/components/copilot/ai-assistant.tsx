@@ -196,7 +196,7 @@ function inline(text: string): ReactNode {
   );
 }
 
-function RichText({ text }: { text: string }) {
+export function RichText({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
   let bullets: string[] = [];
   const flush = () => {

@@ -49,3 +49,10 @@ export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
 }
+
+/** What the site-wide assistant knows about the page the user is on. `details` is plain text built in the browser. */
+export interface PageContext {
+  path: string;
+  label: string;
+  details: string;
+}

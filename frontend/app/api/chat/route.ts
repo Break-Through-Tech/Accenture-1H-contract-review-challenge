@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   return runAssistant({
     request,
     route: "chat",
-    ctx,
+    cacheScope: [ctx.contractId, ctx.finding.evidenceId, ctx.finding.index],
     system: buildChatSystem(ctx),
     messages: messages.value,
     fallback: (reason) => buildFallbackAnswer(ctx.finding, ctx.contractType, reason),

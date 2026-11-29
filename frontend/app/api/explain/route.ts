@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   return runAssistant({
     request,
     route: "explain",
-    ctx,
+    cacheScope: [ctx.contractId, ctx.finding.evidenceId, ctx.finding.index],
     system: buildExplainSystem(ctx),
     messages: [{ role: "user", content: EXPLAIN_USER_MESSAGE }],
     fallback: () => buildFallbackExplanation(ctx.finding, ctx.contractType),
