@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { WAKE_BUDGET_MS, type ServiceState } from "./use-model-service";
 
 export const README_URL =
-  "https://github.com/Break-Through-Tech/Accenture-1H-contract-review-challenge#model-inference-service";
+  "https://github.com/Break-Through-Tech/Accenture-1H-contract-review-challenge/blob/main/frontend/README.md#model-inference-service";
 
 export function NotConnected() {
   return (
