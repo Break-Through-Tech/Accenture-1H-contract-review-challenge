@@ -68,6 +68,8 @@ The exporter checks that every highlight offset matches the contract text and th
 2. Add the environment variables above (Production scope).
 3. Deploy. Set the Space's `ALLOWED_ORIGINS` to the Vercel URL.
 
+`NEXT_PUBLIC_INFERENCE_URL` is baked in at build time, so redeploy after changing it.
+
 ## Code map
 
 - `lib/types.ts` — the data contract shared by the exporter, the pages and the model service.
