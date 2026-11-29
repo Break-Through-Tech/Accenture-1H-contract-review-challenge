@@ -151,8 +151,8 @@ def contract_detail(run, text, title, contract_id):
 # --- end copy ------------------------------------------------------------------------------
 
 
-def analyze(classifier, title, text, contract_id=None):
-    predictions, chunks = classifier.predict(title, text)
+def analyze(classifier, title, text, contract_id=None, forward=None):
+    predictions, chunks = classifier.predict(title, text, forward)
     with tempfile.TemporaryDirectory(prefix='contract-risk-', dir=os.environ.get('WORK_DIR') or None) as tmp:
         tmp = Path(tmp)
         predictions.to_parquet(tmp / 'predictions.parquet', index=False)

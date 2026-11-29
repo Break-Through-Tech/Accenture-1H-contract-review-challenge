@@ -1,90 +1,100 @@
 ---
 title: Contract Risk Review API
-colorFrom: indigo
+colorFrom: gray
 colorTo: gray
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 6.17.3
+python_version: 3.12.12
+app_file: app.py
+license: mit
 pinned: false
+short_description: Legal-BERT clause detection and risk triage API
 ---
 
 # Contract Risk Review inference API
 
-FastAPI backend for the Contract Risk Review frontend: Legal-BERT CUAD clause detection (41 categories,
-sigmoid, threshold 0.5) followed by the provisional `risk_scoring` rubric. Risk output is a
-provisional heuristic, not human-reviewed, and not legal advice.
+Gradio app on a ZeroGPU Space, backing the Contract Risk Review frontend: Legal-BERT CUAD clause
+detection (41 categories, sigmoid, threshold 0.5) followed by the provisional `risk_scoring`
+rubric. Risk output is a provisional heuristic, not human-reviewed, and not legal advice.
+
+Only the Legal-BERT forward pass runs on the GPU (`@spaces.GPU`); chunking and risk scoring run on
+CPU. The GPU request is sized to the number of chunks (10 s plus 1 s per 10 chunks, at most 40 s).
+ZeroGPU limits each caller (anonymous visitors by IP) to a few GPU runs and about 2 GPU-minutes a
+day. When the GPU is refused (quota or run limit, queue timeout), the forward pass runs on a CPU
+copy of the model instead, so requests still succeed, only slower. The Space logs
+`GPU unavailable (...); running N chunks on CPU` when that happens.
 
 ## Endpoints
 
-- `GET /health` → `{"status": "ok", "model": "<run name>|null", "modelLoaded": bool, "riskScoringCommit": "<sha>"}`
-- `POST /analyze` with `{"id"?: str, "title": str, "text": str}` → a `ContractDetail` object
-  (same shape as `frontend/public/data/contracts/<id>.json`, see `frontend/lib/types.ts`).
-  `id` defaults to the exporter's slug of `title`.
-  - 413: text longer than `MAX_TEXT_CHARS` (400,000).
-  - 422: empty title/text, or characters outside the BMP (emoji etc.; offsets would drift in JS).
-  - 503: model still loading or unavailable (the detail says which).
+Both use Gradio's REST protocol: `POST /gradio_api/call/<name>` with `{"data": [...]}` returns
+`{"event_id": "..."}`; `GET /gradio_api/call/<name>/<event_id>` streams server-sent events ending in
+`event: complete` (`data: [<result>]`) or `event: error` (`data: {"error": "<message>", ...}`).
 
-Requests are processed one at a time. Measured on an Apple M4 (10 cores): 117k characters
-(69 chunks) in about 7 s, 290k characters (169 chunks) in about 17 s. A free CPU Space has
-2 vCPUs, so expect it to be several times slower; this has not been measured.
+- `health`, data `[]` → `{"status": "ok", "model": "<run name>", "modelLoaded": true, "riskScoringCommit": "<sha>"}`
+- `analyze`, data `[title, text, id]` → a `ContractDetail` object (same shape as
+  `frontend/public/data/contracts/<id>.json`, see `frontend/lib/types.ts`). `id` may be `""`, which
+  defaults to the exporter's slug of `title`. Errors: empty title/text, text longer than
+  `MAX_TEXT_CHARS` (400,000), and characters outside the BMP (emoji etc.; offsets would drift in JS).
+
+The model loads at startup, so once the Space answers, `health` reports `modelLoaded: true`.
+Calls are processed one at a time. The Space page also has a small form for trying it by hand.
+
+```sh
+curl -s -X POST https://<user>-contract-risk-api.hf.space/gradio_api/call/health \
+  -H 'Content-Type: application/json' -d '{"data": []}'
+# {"event_id":"<id>"}
+curl -sN https://<user>-contract-risk-api.hf.space/gradio_api/call/health/<id>
+```
 
 ## Environment variables
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `MODEL_DIR` | `./model` | Checkpoint folder (config.json, model.safetensors, tokenizer files, training_info.json). |
 | `MODEL_REPO` | unset | HF model repo id to `snapshot_download` into `MODEL_DIR` at startup if `MODEL_DIR` has no config.json. |
 | `MODEL_REVISION` | unset | Optional revision (commit or tag) of `MODEL_REPO`. |
 | `HF_TOKEN` | unset | Secret. Needed only if `MODEL_REPO` is private. |
-| `ALLOWED_ORIGINS` | `*` | Comma-separated CORS origins, e.g. `https://contract-risk-review.vercel.app,http://localhost:3000`. |
+| `MODEL_DIR` | `./model` | Checkpoint folder (config.json, model.safetensors, tokenizer files, training_info.json). |
+| `CHUNK_TOKENIZER` | `./chunk_tokenizer` | Chunking tokenizer folder; filled from `roberta-base` at the pinned revision if empty. |
 | `MAX_TEXT_CHARS` | `400000` | Request text limit. |
-| `BATCH_SIZE` | `8` | Chunks per forward pass. |
-| `CHUNK_TOKENIZER` | `roberta-base` (image: baked copy) | Tokenizer used for chunking, as in notebook 02. |
+| `BATCH_SIZE` | `32` | Chunks per GPU forward pass (the CPU fallback uses 8). |
+| `DEVICE` | `cuda` on ZeroGPU, else `cpu` | Override the model device. |
 | `WORK_DIR` | system temp | Parent of the per-request temporary folder for risk_scoring inputs and outputs. |
 
 ## Deploy to a Hugging Face Space
 
-The commands use the `hf` CLI, run without installing it as `uvx --from huggingface_hub hf ...`
-(shortened to `hf` below). Log in yourself first: `hf auth login`. Replace `<user>` below. The
-repo names are examples; `MODEL_REPO` can point at any repo.
+The commands use the `hf` CLI (`hf auth login` first). Replace `<user>`.
 
-1. Upload the model to a model repo. Upload the checkpoint folder (`best/`) **without**
-   `training_args.bin`, which is a pickle and not needed:
+1. Upload the model to a model repo, **without** `training_args.bin` (a pickle, not needed):
 
    ```sh
-   hf repos create contract-risk-legal-bert            # add --private if wanted
+   hf repos create contract-risk-legal-bert
    hf upload <user>/contract-risk-legal-bert path/to/best . --exclude training_args.bin
    ```
 
-2. Create the Space (Docker SDK, free CPU hardware) and push this folder (run from the repository root):
+2. Create a Space on huggingface.co/new-space: SDK **Gradio**, hardware **ZeroGPU** (free for
+   accounts that qualify; Docker and CPU Gradio Spaces need PRO). In its **Settings → Variables**,
+   add `MODEL_REPO` = `<user>/contract-risk-legal-bert`.
+
+3. Push this folder (from the repository root). Never put the weights in the Space repo:
 
    ```sh
-   hf repos create contract-risk-api --type space --sdk docker \
-     -e MODEL_REPO=<user>/contract-risk-legal-bert -e ALLOWED_ORIGINS=<your frontend origin(s)>
-   hf upload <user>/contract-risk-api space . --repo-type space --exclude "__pycache__/*" "*/__pycache__/*" "model/*"
+   hf upload <user>/contract-risk-api space . --repo-type space \
+     --exclude "__pycache__/*" --exclude "*/__pycache__/*" --exclude "model/*" --exclude "chunk_tokenizer/*"
    ```
 
-   Never put the weights in the Space repo itself.
-
-3. In the Space settings, check that the **Variables** `MODEL_REPO` and `ALLOWED_ORIGINS` are set
-   (or add them there instead of using `-e`). If the model repo is private, add a **Secret** `HF_TOKEN`
-   holding a read token (or pass `--secrets HF_TOKEN` to `hf repos create` with the token in your
-   environment). The Space rebuilds and downloads the model on every start (about 440 MB).
-   `/health` reports `modelLoaded: false` until the download and load finish.
-
-4. Check: `curl https://<user>-contract-risk-api.hf.space/health`.
-
-Fallback with the older CLI (`huggingface_hub` < 1.0): `huggingface-cli login`, then
-`huggingface-cli repo create contract-risk-api --type space --space_sdk docker` and
-`huggingface-cli upload ...` with the same upload arguments as above. Set the variables in the Space settings.
+4. The Space builds, downloads the model (about 440 MB) and starts. Check the **Logs** tab for
+   `Model legal-bert-focal-optuna loaded on cuda`, then run the `curl` above.
 
 ## Run locally
 
+Off ZeroGPU, `@spaces.GPU` does nothing and the model runs on CPU (one copy, no fallback).
+
 ```sh
-uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
-uv pip install --python .venv/bin/python -r requirements.txt
-MODEL_DIR=/path/to/best ALLOWED_ORIGINS=http://localhost:3000 .venv/bin/uvicorn app:app --port 7860
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt gradio==6.17.3
+MODEL_DIR=/path/to/best .venv/bin/python app.py     # http://127.0.0.1:7860
 ```
 
-Run from this folder so `risk_scoring` and `data/processed/categories.json` resolve. See
+Run from this folder so `risk_scoring` and `data/processed/categories.json` resolve. Gradio only
+allows cross-origin browser calls to a localhost server from localhost pages. See
 `PROVENANCE.md` for where each piece of code comes from.

@@ -7,7 +7,7 @@
 | `inference.py` `chunk_contract` | `sub_tokenizer` in `notebooks/pipeline/02_data_tokenization_and_chunking.ipynb` (roberta-base fast tokenizer, max_length 512, stride 128, overflow chunks, offsets into raw text). |
 | `inference.py` `clean_text`, tokenization | `clean_text` / `tokenize_split` in `notebooks/pipeline/05_model_training.ipynb` (`TEXT_CLEANUP["legal-bert"] = True`, max_length 512, truncation, sigmoid, `THRESHOLD = 0.5`). |
 | `pipeline.py` `slugify`, `display_parts`, `clean`, `finding_record`, `contract_detail` | Copied from `frontend/scripts/export_data.py` (`contract_detail` is the per-contract body of `export_contracts`). |
-| Dockerfile `roberta-base` revision | `e2da8e2f811d1448a5b465c236feacd80ffbac7b` (Hugging Face Hub `main` when this was built). |
+| `app.py` `ROBERTA_REVISION` | `roberta-base` revision `e2da8e2f811d1448a5b465c236feacd80ffbac7b` (Hugging Face Hub `main` when this was built). |
 | Model | Final run `legal-bert-focal-optuna` (`models/training/15ep/legal-bert-focal-optuna/best`), served from `MODEL_DIR` / `MODEL_REPO`; not stored here. |
 
 ## Risk scoring mode
@@ -29,3 +29,9 @@ Two validation contracts (from `data/processed/val_titles.json`) were checked wi
 - `/analyze` output matches the exported frontend JSON. For the first contract, findings (apart from
   probability rounding), groups, triage, and notDetected are identical. For the second, the flip adds
   one excluded finding; the triage score and level are unchanged.
+
+## Verification of the Gradio app (local, CPU, Python 3.12, Gradio 6.17.3)
+
+The same two contracts sent through the Gradio REST protocol (`health`, then `analyze`) return the
+same detected categories, triage level and score, evidence groups, and finding counts as the
+exported frontend JSON. The same check against the live ZeroGPU Space (`avi161-contract-risk-api.hf.space`) also matched on all of these, in about 1–2 s per contract.

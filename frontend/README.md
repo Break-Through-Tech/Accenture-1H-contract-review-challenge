@@ -60,13 +60,13 @@ The exporter checks that every highlight offset matches the contract text and th
 
 ## Model inference service
 
-`/analyze` calls a FastAPI service in [`../space`](../space) that runs the Legal-BERT checkpoint and the risk-scoring package, returning the same JSON shape as `public/data/contracts/<id>.json`. It is designed for a free CPU Hugging Face Space; see `space/README.md` for deployment. Free Spaces sleep when idle, so the first request can take about a minute while it wakes.
+`/analyze` calls a Gradio app in [`../space`](../space), hosted on a free ZeroGPU Hugging Face Space, that runs the Legal-BERT checkpoint and the risk-scoring package and returns the same JSON shape as `public/data/contracts/<id>.json`. The browser calls its `health` and `analyze` endpoints directly (`lib/inference-client.ts`); see `space/README.md` for deployment. ZeroGPU limits each anonymous visitor to a few GPU runs a day; past that the Space runs the model on CPU instead, so analysis still works, only slower. Idle Spaces sleep, so the first request can take a minute or two while it wakes.
 
 ## Deploy (Vercel)
 
 1. Import the repo in Vercel and set the **Root Directory** to `frontend`.
 2. Add the environment variables above (Production scope).
-3. Deploy. Set the Space's `ALLOWED_ORIGINS` to the Vercel URL.
+3. Deploy. The Space accepts browser calls from any origin, so no CORS setup is needed.
 
 `NEXT_PUBLIC_INFERENCE_URL` is baked in at build time, so redeploy after changing it.
 
@@ -76,4 +76,5 @@ The exporter checks that every highlight offset matches the contract text and th
 - `lib/data.ts` — build-time loaders (server-only).
 - `components/dashboard`, `components/copilot`, `components/analyze`, `components/model`, `components/methodology` — one folder per page.
 - `app/api/explain`, `app/api/chat`, `lib/ai/*` — Haiku explainer with rate limit, spend meter, cache and offline fallback.
+- `components/assistant`, `app/api/assistant`, `lib/ai/knowledge.ts` — the "Ask AI" chat on every page. It knows the model metrics and the 61-contract portfolio (bundled at build time) and, on a contract page, the open contract and selected clause. It shares the same rate limit and spend cap.
 - Next.js 16 App Router: read `node_modules/next/dist/docs/` before changing framework code.

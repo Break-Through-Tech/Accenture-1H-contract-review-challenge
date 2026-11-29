@@ -8,7 +8,6 @@ max_length 512, truncation; sigmoid probabilities. The cleanup only affects mode
 chunk text handed to risk scoring stays the raw source slice.
 """
 import json
-import os
 import re
 from pathlib import Path
 
@@ -42,11 +41,11 @@ def chunk_contract(tokenizer, title, context):
 
 
 class Classifier:
-    def __init__(self, model_dir, chunk_tokenizer, batch_size=8):
+    def __init__(self, model_dir, chunk_tokenizer, batch_size=8, device='cpu'):
         model_dir = Path(model_dir)
         self.categories = json.loads(CATEGORIES_PATH.read_text())
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir, use_fast=True)
-        self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval()
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval().to(device)
         config = self.model.config
         labels = [config.id2label[i] for i in range(config.num_labels)]
         if labels != self.categories:
@@ -63,25 +62,27 @@ class Classifier:
         self.name = info.get('run') or model_dir.name
 
     @torch.no_grad()
-    def predict(self, title, text):
-        """Return (predictions, chunks) frames in the risk_scoring input format."""
+    def forward(self, texts):
+        """Sigmoid probabilities (len(texts) x categories) for cleaned chunk texts."""
+        probs = []
+        for i in range(0, len(texts), self.batch_size):
+            enc = self.tokenizer(texts[i:i + self.batch_size], max_length=MAX_LENGTH, truncation=True,
+                                 padding=True, return_tensors='pt').to(self.model.device)
+            probs.append(torch.sigmoid(self.model(**enc).logits.float()).cpu().numpy())
+        return np.clip(np.concatenate(probs).astype(np.float64), 0.0, 1.0)
+
+    def predict(self, title, text, forward=None):
+        """Return (predictions, chunks) frames in the risk_scoring input format.
+
+        `forward` replaces self.forward, e.g. with a ZeroGPU-decorated wrapper.
+        """
         chunks = chunk_contract(self.chunk_tokenizer, title, text)
         if not chunks:
             raise ValueError('Text produced no tokens')
-        probs = []
-        for i in range(0, len(chunks), self.batch_size):
-            batch = [clean_text(c['chunk_text']) for c in chunks[i:i + self.batch_size]]
-            enc = self.tokenizer(batch, max_length=MAX_LENGTH, truncation=True, padding=True, return_tensors='pt')
-            probs.append(torch.sigmoid(self.model(**enc).logits.float()).numpy())
-        probs = np.clip(np.concatenate(probs).astype(np.float64), 0.0, 1.0)
+        probs = (forward or self.forward)([clean_text(c['chunk_text']) for c in chunks])
         chunk_frame = pd.DataFrame(chunks)
         predictions = pd.DataFrame(probs, columns=self.categories)
         predictions.insert(0, 'chunk_id', chunk_frame.chunk_id.to_numpy())
         predictions.insert(0, 'title', title)
         return predictions, chunk_frame
 
-
-def load_classifier():
-    return Classifier(os.environ.get('MODEL_DIR', str(Path(__file__).parent / 'model')),
-                      os.environ.get('CHUNK_TOKENIZER', 'roberta-base'),
-                      int(os.environ.get('BATCH_SIZE', '8')))

@@ -239,7 +239,7 @@ export function AnalyzeWorkbench() {
                   Batch
                 </h2>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {items.length} of {MAX_FILES} · processed one at a time on CPU, often a minute or more per contract
+                  {items.length} of {MAX_FILES} · processed one at a time, usually a few seconds to a minute per contract
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
