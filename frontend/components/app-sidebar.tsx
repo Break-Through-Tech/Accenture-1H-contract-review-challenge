@@ -35,8 +35,8 @@ export function AppSidebar() {
             <Scale className="size-4" />
           </span>
           <span className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold">ClauseLens</span>
-            <span className="text-xs text-muted-foreground">Contract risk triage</span>
+            <span className="text-sm font-semibold">Contract Risk Review</span>
+            <span className="text-xs text-muted-foreground">Clause detection &amp; triage</span>
           </span>
         </Link>
       </SidebarHeader>

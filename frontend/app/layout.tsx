@@ -10,7 +10,7 @@ const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "ClauseLens · Contract risk triage", template: "%s · ClauseLens" },
+  title: { default: "Contract Risk Review", template: "%s · Contract Risk Review" },
   description: "Legal-BERT clause detection and four-signal risk triage on CUAD contracts.",
 };
 

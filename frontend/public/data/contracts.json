@@ -2,7 +2,7 @@
  {
   "id": "playboyenterprisesinc-20090220-10-qa-ex-10-2-4091580-ex-10-2-6c26bf",
   "title": "PlayboyEnterprisesInc_20090220_10-QA_EX-10.2_4091580_EX-10.2_Content License Agreement_ Marketing Agreement_ Sales-Purchase Agreement1",
-  "company": "PlayboyEnterprisesInc",
+  "company": "Playboy Enterprises Inc",
   "contractType": "Sales-Purchase Agreement",
   "characters": 117118,
   "triage": {
@@ -50,12 +50,12 @@
   "notDetectedCount": 14,
   "findingsNeedingReview": 105,
   "findingsInTriage": 1,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "cardlyticsinc-20180112-s-1-ex-10-16-11002987-ex-10-16-mainte-fbbe44",
   "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement1",
-  "company": "CardlyticsInc",
+  "company": "Cardlytics Inc",
   "contractType": "Maintenance Agreement",
   "characters": 165322,
   "triage": {
@@ -152,12 +152,12 @@
   "notDetectedCount": 10,
   "findingsNeedingReview": 119,
   "findingsInTriage": 2,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "nakedbrandgroupinc-20150731-pos-am-on-s-1-ex-10-75-9196027-e-772490",
   "title": "NakedBrandGroupInc_20150731_POS AM (on S-1)_EX-10.75_9196027_EX-10.75_Endorsement Agreement",
-  "company": "NakedBrandGroupInc",
+  "company": "Naked Brand Group Inc",
   "contractType": "Endorsement Agreement",
   "characters": 48410,
   "triage": {
@@ -235,12 +235,12 @@
   "notDetectedCount": 27,
   "findingsNeedingReview": 33,
   "findingsInTriage": 2,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "2themartcominc-19990826-10-12g-ex-10-10-6700288-ex-10-10-co-bef628",
   "title": "2ThemartComInc_19990826_10-12G_EX-10.10_6700288_EX-10.10_Co-Branding Agreement_ Agency Agreement",
-  "company": "2ThemartComInc",
+  "company": "2Themart Com Inc",
   "contractType": "Agency Agreement",
   "characters": 29454,
   "triage": {
@@ -278,12 +278,12 @@
   "notDetectedCount": 24,
   "findingsNeedingReview": 25,
   "findingsInTriage": 1,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "rareelementresourcesltd-20171019-sc-13d-ex-99-4-10897534-ex-45a1da",
   "title": "RareElementResourcesLtd_20171019_SC 13D_EX-99.4_10897534_EX-99.4_Intellectual Property Agreement",
-  "company": "RareElementResourcesLtd",
+  "company": "Rare Element Resources Ltd",
   "contractType": "Intellectual Property Agreement",
   "characters": 34461,
   "triage": {
@@ -322,7 +322,7 @@
  {
   "id": "fuelcellenergyinc-20191106-8-k-ex-10-1-11868007-ex-10-1-deve-6b5e0b",
   "title": "FuelcellEnergyInc_20191106_8-K_EX-10.1_11868007_EX-10.1_Development Agreement",
-  "company": "FuelcellEnergyInc",
+  "company": "Fuelcell Energy Inc",
   "contractType": "Development Agreement",
   "characters": 105662,
   "triage": {
@@ -411,7 +411,7 @@
  {
   "id": "alliedesportsentertainmentinc-20190815-8-k-ex-10-19-11788293-69a9f3",
   "title": "AlliedEsportsEntertainmentInc_20190815_8-K_EX-10.19_11788293_EX-10.19_Content License Agreement",
-  "company": "AlliedEsportsEntertainmentInc",
+  "company": "Allied Esports Entertainment Inc",
   "contractType": "Content License Agreement",
   "characters": 35504,
   "triage": {
@@ -453,7 +453,7 @@
   "notDetectedCount": 20,
   "findingsNeedingReview": 51,
   "findingsInTriage": 15,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "corioinc-07-20-2000-ex-10-5-license-and-hosting-agreement-e5ad84",
@@ -558,7 +558,7 @@
  {
   "id": "array-biopharma-inc-license-development-and-commercializatio-dc527e",
   "title": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
-  "company": "Array BioPharma Inc.",
+  "company": "Array Bio Pharma Inc.",
   "contractType": "Array BioPharma Inc. - LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT",
   "characters": 272018,
   "triage": {
@@ -648,7 +648,7 @@
  {
   "id": "glumobileinc-20070319-s-1a-ex-10-09-436630-ex-10-09-content-74eec3",
   "title": "GluMobileInc_20070319_S-1A_EX-10.09_436630_EX-10.09_Content License Agreement2",
-  "company": "GluMobileInc",
+  "company": "Glu Mobile Inc",
   "contractType": "Content License Agreement",
   "characters": 11954,
   "triage": {
@@ -726,7 +726,7 @@
   "notDetectedCount": 18,
   "findingsNeedingReview": 47,
   "findingsInTriage": 9,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "netgear-inc-04-21-2003-ex-10-16-distributor-agreement-1fecc6",
@@ -769,7 +769,7 @@
   "notDetectedCount": 24,
   "findingsNeedingReview": 43,
   "findingsInTriage": 12,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "loop-industries-inc-marketing-agreement-b354e3",
@@ -813,7 +813,7 @@
  {
   "id": "inmodeltd-20190729-f-1a-ex-10-9-11743243-ex-10-9-manufacturi-3fc33a",
   "title": "InmodeLtd_20190729_F-1A_EX-10.9_11743243_EX-10.9_Manufacturing Agreement",
-  "company": "InmodeLtd",
+  "company": "Inmode Ltd",
   "contractType": "Manufacturing Agreement",
   "characters": 39588,
   "triage": {
@@ -899,7 +899,7 @@
   "notDetectedCount": 21,
   "findingsNeedingReview": 52,
   "findingsInTriage": 7,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "ultragenyxpharmaceuticalinc-12-23-2013-ex-10-9-supply-agreem-efb5ed",
@@ -1071,7 +1071,7 @@
  {
   "id": "cerenceinc-20191002-8-k-ex-10-4-11827494-ex-10-4-intellectua-3a6a65",
   "title": "CerenceInc_20191002_8-K_EX-10.4_11827494_EX-10.4_Intellectual Property Agreement",
-  "company": "CerenceInc",
+  "company": "Cerence Inc",
   "contractType": "Intellectual Property Agreement",
   "characters": 62170,
   "triage": {
@@ -1114,7 +1114,7 @@
  {
   "id": "ibioinc-20200313-8-k-ex-10-1-12052678-ex-10-1-development-ag-4efaf0",
   "title": "IbioInc_20200313_8-K_EX-10.1_12052678_EX-10.1_Development Agreement",
-  "company": "IbioInc",
+  "company": "Ibio Inc",
   "contractType": "Development Agreement",
   "characters": 30544,
   "triage": {
@@ -1155,7 +1155,7 @@
  {
   "id": "nmfslfiinc-20200115-10-12ga-ex-10-5-11946987-ex-10-5-tradema-701ae1",
   "title": "NmfSlfIInc_20200115_10-12GA_EX-10.5_11946987_EX-10.5_Trademark License Agreement",
-  "company": "NmfSlfIInc",
+  "company": "Nmf Slf IInc",
   "contractType": "Trademark License Agreement",
   "characters": 17064,
   "triage": {
@@ -1195,7 +1195,7 @@
  {
   "id": "palmersquarecapitalbdcinc-20200116-10-12ga-ex-10-6-11949289-df330f",
   "title": "PalmerSquareCapitalBdcInc_20200116_10-12GA_EX-10.6_11949289_EX-10.6_Trademark License Agreement",
-  "company": "PalmerSquareCapitalBdcInc",
+  "company": "Palmer Square Capital Bdc Inc",
   "contractType": "Trademark License Agreement",
   "characters": 14764,
   "triage": {
@@ -1233,7 +1233,7 @@
  {
   "id": "bellringbrandsinc-20190920-s-1-ex-10-12-11817081-ex-10-12-ma-88e9d0",
   "title": "BellringBrandsInc_20190920_S-1_EX-10.12_11817081_EX-10.12_Manufacturing Agreement1",
-  "company": "BellringBrandsInc",
+  "company": "Bellring Brands Inc",
   "contractType": "Manufacturing Agreement",
   "characters": 42473,
   "triage": {
@@ -1312,7 +1312,7 @@
  {
   "id": "kitovpharmaltd-20190326-20-f-ex-4-15-11584449-ex-4-15-manufa-4f9ff0",
   "title": "KitovPharmaLtd_20190326_20-F_EX-4.15_11584449_EX-4.15_Manufacturing Agreement",
-  "company": "KitovPharmaLtd",
+  "company": "Kitov Pharma Ltd",
   "contractType": "Manufacturing Agreement",
   "characters": 57436,
   "triage": {
@@ -1443,7 +1443,7 @@
  {
   "id": "morganstanleydirectlendingfund-20191119-10-12ga-ex-10-5-1189-025984",
   "title": "MorganStanleyDirectLendingFund_20191119_10-12GA_EX-10.5_11898508_EX-10.5_Trademark License Agreement",
-  "company": "MorganStanleyDirectLendingFund",
+  "company": "Morgan Stanley Direct Lending Fund",
   "contractType": "Trademark License Agreement",
   "characters": 16153,
   "triage": {
@@ -1486,7 +1486,7 @@
  {
   "id": "reedsinc-20191113-10-q-ex-10-4-11888303-ex-10-4-development-e67a92",
   "title": "ReedsInc_20191113_10-Q_EX-10.4_11888303_EX-10.4_Development Agreement",
-  "company": "ReedsInc",
+  "company": "Reeds Inc",
   "contractType": "Development Agreement",
   "characters": 28331,
   "triage": {
@@ -1720,7 +1720,7 @@
  {
   "id": "verizonabsllc-20200123-8-k-ex-10-4-11952335-ex-10-4-service-4f4368",
   "title": "VerizonAbsLlc_20200123_8-K_EX-10.4_11952335_EX-10.4_Service Agreement",
-  "company": "VerizonAbsLlc",
+  "company": "Verizon Abs Llc",
   "contractType": "Service Agreement",
   "characters": 289615,
   "triage": {
@@ -1790,12 +1790,12 @@
   "notDetectedCount": 32,
   "findingsNeedingReview": 13,
   "findingsInTriage": 4,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 1
  },
  {
   "id": "clickstreamcorp-20200330-1-a-ex1a-6-mat-ctrct-12089935-ex1a-2f865a",
   "title": "ClickstreamCorp_20200330_1-A_EX1A-6 MAT CTRCT_12089935_EX1A-6 MAT CTRCT_Development Agreement",
-  "company": "ClickstreamCorp",
+  "company": "Clickstream Corp",
   "contractType": "Development Agreement",
   "characters": 34191,
   "triage": {
@@ -1951,12 +1951,12 @@
   "notDetectedCount": 25,
   "findingsNeedingReview": 20,
   "findingsInTriage": 2,
-  "wordingSupportedSignals": 0
+  "wordingSupportedSignals": 2
  },
  {
   "id": "simplicityesportsgamingcompany-20181130-8-k-ex-10-1-11444071-e12bee",
   "title": "SimplicityEsportsGamingCompany_20181130_8-K_EX-10.1_11444071_EX-10.1_Franchise Agreement",
-  "company": "SimplicityEsportsGamingCompany",
+  "company": "Simplicity Esports Gaming Company",
   "contractType": "Franchise Agreement",
   "characters": 28529,
   "triage": {
@@ -2039,7 +2039,7 @@
  {
   "id": "gpaqacquisitionholdingsinc-20200123-s-4a-ex-10-6-11951677-ex-b37818",
   "title": "GpaqAcquisitionHoldingsInc_20200123_S-4A_EX-10.6_11951677_EX-10.6_License Agreement",
-  "company": "GpaqAcquisitionHoldingsInc",
+  "company": "Gpaq Acquisition Holdings Inc",
   "contractType": "License Agreement",
   "characters": 45234,
   "triage": {
@@ -2083,7 +2083,7 @@
  {
   "id": "precheckhealthservicesinc-20200320-8-k-ex-99-2-12070169-ex-9-e50a8f",
   "title": "PrecheckHealthServicesInc_20200320_8-K_EX-99.2_12070169_EX-99.2_Distributor Agreement",
-  "company": "PrecheckHealthServicesInc",
+  "company": "Precheck Health Services Inc",
   "contractType": "Distributor Agreement",
   "characters": 6320,
   "triage": {
@@ -2218,7 +2218,7 @@
  {
   "id": "cardlyticsinc-20180112-s-1-ex-10-16-11002987-ex-10-16-mainte-093bbc",
   "title": "CardlyticsInc_20180112_S-1_EX-10.16_11002987_EX-10.16_Maintenance Agreement2",
-  "company": "CardlyticsInc",
+  "company": "Cardlytics Inc",
   "contractType": "Maintenance Agreement",
   "characters": 2819,
   "triage": {
@@ -2246,7 +2246,7 @@
  {
   "id": "glumobileinc-20070319-s-1a-ex-10-09-436630-ex-10-09-content-aba7bf",
   "title": "GluMobileInc_20070319_S-1A_EX-10.09_436630_EX-10.09_Content License Agreement4",
-  "company": "GluMobileInc",
+  "company": "Glu Mobile Inc",
   "contractType": "Content License Agreement",
   "characters": 1902,
   "triage": {
@@ -2314,7 +2314,7 @@
  {
   "id": "pelicandeliversinc-20200211-s-1-ex-10-3-11975895-ex-10-3-dev-bec649",
   "title": "PelicanDeliversInc_20200211_S-1_EX-10.3_11975895_EX-10.3_Development Agreement1",
-  "company": "PelicanDeliversInc",
+  "company": "Pelican Delivers Inc",
   "contractType": "Development Agreement",
   "characters": 16590,
   "triage": {
@@ -2374,7 +2374,7 @@
  {
   "id": "salesforcecominc-20171122-10-q-ex-10-1-10961535-ex-10-1-rese-83e251",
   "title": "SalesforcecomInc_20171122_10-Q_EX-10.1_10961535_EX-10.1_Reseller Agreement",
-  "company": "SalesforcecomInc",
+  "company": "Salesforcecom Inc",
   "contractType": "Reseller Agreement",
   "characters": 2935,
   "triage": {

@@ -147,7 +147,7 @@ def export_contracts(repo, run, out, categories):
             'findingsNeedingReview': int(rows.needs_review.sum()),
             'findingsInTriage': int(rows.included_in_triage.sum()),
             'wordingSupportedSignals': int(sum(
-                v == 'wording_supported' for f in findings for v in f['signalSources'].values()
+                v == 'wording_rule_supported' for f in findings for v in f['signalStatus'].values()
             )),
         }
         index.append(summary)

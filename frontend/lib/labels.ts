@@ -18,6 +18,7 @@ export const SIGNAL_STATUS_LABELS: Record<string, string> = {
   unverified_default: "Category default",
   deferred_for_review: "Deferred for review",
   wording_supported: "Supported by wording",
+  wording_rule_supported: "Supported by wording",
   profile_default_unverified: "Category default",
 };
 
