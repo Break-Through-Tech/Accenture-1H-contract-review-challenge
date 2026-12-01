@@ -1,0 +1,11 @@
+# gradio is preinstalled by the Space (sdk_version in README.md); 6.17.3 is the last release
+# that allows huggingface-hub < 1.0, which transformers 4.57 requires.
+spaces
+torch==2.8.0
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface-hub==0.36.2
+numpy==2.4.6
+pandas==3.1.1
+pyarrow==26.0.1

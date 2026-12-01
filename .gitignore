@@ -1,5 +1,6 @@
 Accenture.venv/
 .venv/
+.scratch/
 data/processed/roberta_dataset/
 models/
 data/processed_lb/

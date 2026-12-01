@@ -35,6 +35,8 @@
 * How to access the dataset(s)
 * How to run the notebook or scripts
 
+**Web app (Contract Risk Review):** a reviewer-facing frontend lives in [`frontend/`](frontend/README.md) (triage dashboard, contract copilot, model and methodology pages, batch analysis), with its model inference service in [`space/`](space/README.md). See [`frontend/README.md`](frontend/README.md) to run it locally.
+
 ---
 
 ## 🏗️ **Project Overview**
