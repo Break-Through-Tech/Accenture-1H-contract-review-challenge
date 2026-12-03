@@ -2,7 +2,7 @@
 
 | Path | Source |
 | --- | --- |
-| `risk_scoring/` | Vendored unmodified from `risk_scoring/` at commit `9a9b20a6ceebc759f7ca7a64f4c51315f4fc10a6` (branch `origin/feat/risk-scoring`), via `git archive`. |
+| `risk_scoring/` | Vendored from `risk_scoring/` at commit `9a9b20a6ceebc759f7ca7a64f4c51315f4fc10a6` (branch `origin/feat/risk-scoring`), via `git archive`. `scoring.py` and `config/category_profiles.json` were then replaced with the rules v0.13 / profiles v0.2 versions from branch `fix/risk-scoring-wording`; the other files are unchanged. |
 | `data/processed/categories.json` | `data/processed/categories.json` at the same commit. `risk_scoring/io.py` resolves it relative to the package parent. |
 | `inference.py` `chunk_contract` | `sub_tokenizer` in `notebooks/pipeline/02_data_tokenization_and_chunking.ipynb` (roberta-base fast tokenizer, max_length 512, stride 128, overflow chunks, offsets into raw text). |
 | `inference.py` `clean_text`, tokenization | `clean_text` / `tokenize_split` in `notebooks/pipeline/05_model_training.ipynb` (`TEXT_CLEANUP["legal-bert"] = True`, max_length 512, truncation, sigmoid, `THRESHOLD = 0.5`). |

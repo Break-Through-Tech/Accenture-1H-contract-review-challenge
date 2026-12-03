@@ -58,7 +58,8 @@ class PipelineTests(unittest.TestCase):
         finding = score('Either party may terminate this Agreement for convenience.', 'Termination For Convenience')
         fields = assessment_fields(finding)
         self.assertEqual(fields['imbalance_assessment_status'], 'wording_rule_supported')
-        self.assertEqual(fields['severity_assessment_status'], 'unverified_default')
+        # v0.13: the exit-notice rule now also reads severity; scope stays an unverified default.
+        self.assertEqual(fields['scope_assessment_status'], 'unverified_default')
         self.assertEqual(fields['assessment_status'], 'human_review_required')
 
     def test_uncertainty_and_conflicts_override_support(self):

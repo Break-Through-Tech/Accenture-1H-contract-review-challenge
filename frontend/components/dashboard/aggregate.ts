@@ -86,6 +86,7 @@ function compareDefault(a: ContractSummary, b: ContractSummary) {
   if (bs == null && as != null) return -1;
   return (
     (bs ?? 0) - (as ?? 0) ||
+    b.triage.highGroups - a.triage.highGroups ||
     b.triage.mediumGroups - a.triage.mediumGroups ||
     b.findingsNeedingReview - a.findingsNeedingReview ||
     a.title.localeCompare(b.title)

@@ -71,7 +71,8 @@ class EvidenceQualityTests(unittest.TestCase):
     def test_exception_still_needs_review(self):
         scored = score_clauses(extract('Audit costs are unlimited except as provided in Section 4.', 'Audit Rights'))
         self.assertTrue(scored[0]['needs_review'])
-        self.assertIn('negation_condition_or_reference_unresolved', scored[0]['review_reasons'])
+        # v0.13: the exception right after the match defers the rule and is flagged under this reason.
+        self.assertIn('wording_adjustment_requires_context', scored[0]['review_reasons'])
 
     def test_explicit_exclusion_cannot_raise_contract_score(self):
         scored = score_clauses(extract('Audit costs are unlimited.', 'Audit Rights'))

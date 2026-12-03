@@ -1,0 +1,30 @@
+Reference: validation/baseline_rankings.csv  (50 clauses)
+Pipeline:  frontend/public/data  (2464 clauses, 61 contracts)
+
+1. SPEARMAN (same order, riskiest to safest?)
+   rho = 0.339   95% bootstrap CI [0.056, 0.582]   p = 0.016
+   Pipeline scores in this sample take only 5 distinct value(s): [1, 2, 3, 4, 6]
+
+2. BUCKET AGREEMENT (same Low/Medium/High?)
+   exact agreement = 46.0%   weighted kappa = 0.222  (0 = chance level, 1 = perfect)
+   rows = reference, columns = pipeline
+   pipeline   Low  Medium  High
+   reference                   
+   Low         12      18     0
+   Medium       3      10     0
+   High         0       6     1
+
+3. CUTOFF SENSITIVITY (does moving the lines change much?)
+    medium_starts_at  high_starts_at  is_default  sample_agreement  all_clauses_changed  contracts_changed  clauses_high  contracts_high
+                   2               5       False              0.30                  513                 14            71              16
+                   2               6       False              0.30                  445                  1             3               3
+                   2               7       False              0.28                  448                  4             0               0
+                   3               5       False              0.46                   68                 13            71              16
+                   3               6        True              0.46                    0                  0             3               3
+                   3               7       False              0.44                    3                  3             0               0
+                   4               5       False              0.50                  913                 18            71              16
+                   4               6       False              0.50                  845                  5             3               3
+                   4               7       False              0.48                  848                  8             0               0
+   High/Medium line moved 5 -> 7: contracts changing level = [13, 0, 3], clauses changing = [68, 0, 3]
+
+Extra: 13 of 50 sampled clauses are not really the labeled category, but the pipeline scored them [2, 3, 4] anyway.

@@ -24,17 +24,21 @@ class AuditContextTests(unittest.TestCase):
     def test_negation_exception_reference_and_question_defer(self):
         for text in ['The supplier may not inspect every financial record.',
                      BROAD + ' Except for the exclusions in Section 4.',
-                     'Subject to Section 4, ' + BROAD,
                      'Could the supplier inspect every financial record?']:
             result = score(text, 'Audit Rights')
             self.assertFalse(result['usable_for_scoring'])
             self.assertFalse(any(rule['status'] == 'applied' for rule in result['rule_matches']))
             self.assertTrue(result['needs_review'])
+        # v0.13: a cross-reference like "Subject to Section 4" no longer blocks the rules.
+        self.assertTrue(score('Subject to Section 4, ' + BROAD, 'Audit Rights')['usable_for_scoring'])
 
     def test_broad_records_with_purpose_limit_deferred(self):
         result = score('The supplier may inspect all financial records relating to invoices only.', 'Audit Rights')
-        self.assertEqual(result['risk_scores']['scope'], 1)
-        self.assertFalse(result['usable_for_scoring'])
+        # v0.13: the purpose limit still defers the broad-records rule, so scope keeps its default;
+        # the passage itself stays in triage.
+        self.assertEqual(result['risk_scores']['scope'], result['starting_scores']['scope'])
+        self.assertTrue(any(r['rule_id'].endswith(':audit_all_financial_records') and r['status'] == 'deferred_uncertainty'
+                            for r in result['rule_matches']))
 
     def test_missing_reciprocity_is_not_proof_of_unilateral_permission(self):
         result = score('The supplier may inspect all financial records.', 'Audit Rights')

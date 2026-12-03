@@ -21,9 +21,9 @@ class ContextualScoringTests(unittest.TestCase):
 
     def test_worldwide_with_internal_use_is_not_unrestricted(self):
         result = score('IBM grants Customer a worldwide license within Customer enterprise only.', 'License Grant')
+        # v0.13: worldwide (2) and the enterprise-only restriction (0) meet in the middle and are flagged.
         self.assertEqual(result['risk_scores']['scope'], 1)
-        self.assertEqual(result['signal_sources']['scope'], 'profile_default_unverified')
-        self.assertIn('wording_adjustment_requires_context', result['review_reasons'])
+        self.assertIn('conflicting_rules_resolved:scope', result['review_reasons'])
         positive = score('IBM grants Customer a worldwide license.', 'License Grant')
         self.assertEqual(positive['risk_scores']['scope'], 2)
 
@@ -59,16 +59,16 @@ class ContextualScoringTests(unittest.TestCase):
         broad = score('The assignment includes all background and future inventions.', 'Ip Ownership Assignment')
         self.assertEqual(narrow['risk_scores']['scope'], 0)
         self.assertEqual(broad['risk_scores']['scope'], 2)
-        self.assertEqual(broad['risk_scores']['severity'], 1)
+        self.assertEqual(broad['risk_scores']['severity'], broad['starting_scores']['severity'])
         negated = score('The assignment does not include all background and future inventions.', 'Ip Ownership Assignment')
-        self.assertEqual(negated['risk_scores']['scope'], 1)
+        self.assertEqual(negated['risk_scores']['scope'], negated['starting_scores']['scope'])
 
     def test_insurance_scope_and_counterexample(self):
         result = score('The supplier shall maintain insurance that covers only project operations.', 'Insurance')
         self.assertEqual(result['risk_scores']['scope'], 0)
         self.assertTrue(result['usable_for_scoring'])
         negated = score('The supplier shall maintain insurance that is not limited to project operations.', 'Insurance')
-        self.assertEqual(negated['risk_scores']['scope'], 1)
+        self.assertEqual(negated['risk_scores']['scope'], negated['starting_scores']['scope'])
 
     def test_minimum_commitment_distinguishes_scope_from_exposure(self):
         result = score('The minimum purchase covers all products. The minimum commitment is capped at 10000 dollars.', 'Minimum Commitment')
@@ -83,7 +83,7 @@ class ContextualScoringTests(unittest.TestCase):
         unilateral = score('One party alone may change the royalty rate.', 'Revenue/Profit Sharing')
         self.assertEqual(narrow['risk_scores']['scope'], 0)
         self.assertEqual(unilateral['risk_scores']['imbalance'], 2)
-        self.assertEqual(unilateral['risk_scores']['exposure'], 1)
+        self.assertEqual(unilateral['risk_scores']['exposure'], unilateral['starting_scores']['exposure'])
         negated = score('No party alone may change the royalty rate.', 'Revenue/Profit Sharing')
         self.assertEqual(negated['risk_scores']['imbalance'], 0)
 

@@ -1,0 +1,10 @@
+medium_starts_at,high_starts_at,is_default,sample_agreement,all_clauses_changed,contracts_changed,clauses_high,contracts_high
+2,5,False,0.26,53,0,48,0
+2,6,False,0.26,5,0,0,0
+2,7,False,0.26,5,0,0,0
+3,5,False,0.32,48,0,48,0
+3,6,True,0.32,0,0,0,0
+3,7,False,0.32,0,0,0,0
+4,5,False,0.68,1934,44,48,0
+4,6,False,0.68,1886,44,0,0
+4,7,False,0.68,1886,44,0,0

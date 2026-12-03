@@ -38,15 +38,17 @@ class CategoryRelevanceTests(unittest.TestCase):
         self.assertEqual(row['supporting_chunk_ids'], [0])
         result = score_clauses(rows)[0]
         self.assertNotIn('category_relevant_provision_not_established', result['review_reasons'])
-        # Recovered negation still goes through the existing uncertainty policy.
-        self.assertIn('negation_condition_or_reference_unresolved', result['review_reasons'])
+        # v0.13: "shall not assign ... without consent" is the normal form of this clause, so the
+        # recovered restriction now counts toward triage instead of being deferred for its "not".
+        self.assertTrue(result['usable_for_scoring'])
 
     def test_recovery_preserves_qualification_and_stops_at_heading(self):
         provision = 'Assignment requires prior written consent.'
         text = HEADING + ' ' + provision + ' Except for transfers to affiliates.'
         row = extract(text, 'Anti-Assignment', split=len(HEADING))[0]
         self.assertEqual(row['original_text'], text)
-        self.assert_excluded(score_clauses([row]))
+        # v0.13: an affiliate carve-out keeps the passage in triage (it is still a consent requirement).
+        self.assertTrue(score_clauses([row])[0]['usable_for_scoring'])
         text = HEADING + ' ' + BOILERPLATE + ' Payment Terms. ' + provision
         row = extract(text, 'Anti-Assignment', split=len(HEADING))[0]
         self.assertEqual(row['original_text'], HEADING + ' ' + BOILERPLATE)
@@ -94,7 +96,9 @@ class CategoryRelevanceTests(unittest.TestCase):
     def test_negative_cap_construction_still_retains_relevant_evidence(self):
         result = score('In no event shall total liability exceed the fees paid.', 'Cap On Liability')
         self.assertNotIn('category_relevant_provision_not_established', result['review_reasons'])
-        self.assertIn('negation_condition_or_reference_unresolved', result['review_reasons'])
+        # v0.13: "in no event ... exceed" is read as a cap (exposure 1), not as an unresolved negation.
+        self.assertEqual(result['risk_scores']['exposure'], 1)
+        self.assertEqual(result['signal_sources']['exposure'], 'wording_rule_provisional')
 
     def test_other_categories_unaffected(self):
         for text, category in [
