@@ -21,8 +21,10 @@ class OrdinaryWordingTests(unittest.TestCase):
 
     def test_mti_supports_balance_without_lowering_total(self):
         result = score_clauses(extract(MTI, 'Termination For Convenience'))[0]
-        self.assertEqual(result['risk_scores'], dict(severity=1, scope=1, imbalance=0, exposure=1))
-        self.assertEqual((result['risk_total'], result['risk_level']), (3, 'Medium'))
+        # v0.13: Termination For Convenience starts at severity 2 (the deal can end);
+        # 60 days' notice is under 90, so severity stays 2. Mutual exit keeps imbalance 0.
+        self.assertEqual(result['risk_scores'], dict(severity=2, scope=1, imbalance=0, exposure=1))
+        self.assertEqual((result['risk_total'], result['risk_level']), (4, 'Medium'))
         self.assertTrue(result['usable_for_scoring'])
         self.assertEqual(result['signal_sources']['imbalance'], 'wording_rule_provisional')
 
@@ -52,24 +54,35 @@ class OrdinaryWordingTests(unittest.TestCase):
                      MTI.replace('sixty (60)', '30'), MTI.replace(' ', '\n  ')]:
             result = score(text, 'Termination For Convenience')
             self.assertEqual(result['signal_sources']['imbalance'], 'wording_rule_provisional')
-            self.assertEqual(result['risk_total'], 3)
+            self.assertEqual(result['risk_scores']['imbalance'], 0)
+            # v0.13: 90+ days of notice softens severity from 2 to 1.
+            self.assertEqual(result['risk_scores']['severity'], 1 if 'ninety (90)' in text else 2)
 
     def test_unilateral_unrelated_and_unequal_rights_not_mutual(self):
+        # v0.13: when only one named party can exit without cause, imbalance is 2 from wording.
         for text in [MTI.replace('Either party', 'Supplier'),
-                     'Either party may receive notices. Supplier may terminate this Agreement without cause.',
-                     'Either party may terminate this Agreement without cause, but Supplier must give sixty days notice and Customer must give ten days notice.',
+                     'Either party may receive notices. Supplier may terminate this Agreement without cause.']:
+            with self.subTest(text=text):
+                result = score(text, 'Termination For Convenience')
+                self.assertEqual(result['risk_scores']['imbalance'], 2)
+                self.assertTrue(any(r['rule_id'].endswith(':v2_one_sided_exit') for r in result['rule_matches']))
+        for text in ['Either party may terminate this Agreement without cause, but Supplier must give sixty days notice and Customer must give ten days notice.',
                      'Either party may terminate negotiations without cause.',
                      'Either party may terminate this Agreement for material breach.']:
             with self.subTest(text=text):
                 self.assertEqual(score(text, 'Termination For Convenience')['signal_sources']['imbalance'], 'profile_default_unverified')
 
     def test_uncertainty_and_incomplete_evidence_preserved(self):
-        for text, category, signal in [(NETGEAR, 'License Grant', 'scope'), (MTI, 'Termination For Convenience', 'imbalance')]:
-            for modified in ['If approved, ' + text, 'It is not true that ' + text,
+        # v0.13: qualifiers are checked in the clause's own and neighbouring sentences only, so the
+        # MTI prefixes are tested on the provision without its "4.1 TERMINATION WITHOUT CAUSE." heading.
+        mti_body = MTI.split('. ', 1)[1]
+        for text, category, signal in [(NETGEAR, 'License Grant', 'scope'), (mti_body, 'Termination For Convenience', 'imbalance')]:
+            # v0.13: negation and neighbouring qualifications still block the wording rule, but
+            # the passage keeps counting toward triage with its default score. A plain "if" no longer blocks.
+            for modified in ['It is not true that ' + text,
                              text + ' However, exceptions apply under Section 4.',
                              'Except as provided in Section 4. ' + text]:
                 result = score(modified, category)
-                self.assertFalse(result['usable_for_scoring'])
                 self.assertEqual(result['signal_sources'][signal], 'profile_default_unverified')
             result = score_evidence(dict(category=category, original_text=text, char_start=0,
                                         char_end=len(text), localization='heuristic_passage',

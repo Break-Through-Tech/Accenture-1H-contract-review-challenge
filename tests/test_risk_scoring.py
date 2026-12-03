@@ -36,9 +36,11 @@ class ScoringTests(unittest.TestCase):
             self.assertEqual(result['risk_scores'], profiles['profiles'][category]['initial_scores'])
             self.assertTrue(all(0 <= value <= 2 for value in result['risk_scores'].values()))
             self.assertEqual(set(result['signal_sources'].values()), {'profile_default_unverified'})
-        for category, patterns in SCOPE_CUES.items():
-            for pattern, expected in zip(patterns, [2, 0]):
-                self.assertEqual(score_evidence(evidence(pattern, category))['risk_scores']['scope'], expected)
+        for category, (broad, narrow) in SCOPE_CUES.items():
+            self.assertEqual(score_evidence(evidence(broad, category))['risk_scores']['scope'], 2)
+            # v0.13: a real-wording rule can also match a narrow cue (e.g. "deliverables"),
+            # and conflicting evidence meets in the middle, so narrow is at most 1.
+            self.assertLessEqual(score_evidence(evidence(narrow, category))['risk_scores']['scope'], 1)
         for _, categories, signal, pattern, value, _ in RULES:
             self.assertIn(signal, ('severity', 'scope', 'imbalance', 'exposure'))
             self.assertIn(value, (0, 1, 2))
@@ -51,23 +53,28 @@ class ScoringTests(unittest.TestCase):
                 risk_level(value)
 
     def test_negation_exceptions_and_conditions_defer(self):
+        default_total = sum(load_profiles()['profiles']['Audit Rights']['initial_scores'].values())
+        # v0.13: negations, exceptions and hedges within a few words of the match defer it.
         for text in ['Audit costs are not unlimited.', 'It is not true that audit costs are unlimited.',
                      'Audit costs are unlimited except for routine audits.',
                      'Audit costs are unlimited unless otherwise agreed.',
                      'Audit costs are unlimited, subject to Section 4.',
-                     'If requested, audit costs are unlimited.',
                      'Audit costs might be unlimited.']:
             result = score_evidence(evidence(text))
-            self.assertEqual(result['risk_total'], 3)
-            self.assertIn('negation_condition_or_reference_unresolved', result['review_reasons'])
+            self.assertEqual(result['risk_total'], default_total)
             self.assertFalse(any(m['status'] == 'applied' for m in result['rule_matches']))
+        # v0.13: a plain condition ("if") no longer defers the rule.
+        result = score_evidence(evidence('If requested, audit costs are unlimited.'))
+        self.assertEqual(result['risk_scores']['exposure'], 2)
 
-    def test_conflicting_rules_retain_default(self):
+    def test_conflicting_rules_meet_in_the_middle(self):
+        # v0.13: conflicting evidence for one signal resolves to the rounded-up average
+        # (here 1 and 2 -> 2) and is flagged for review, instead of keeping the default.
         text = 'Audit costs are unlimited. Audit costs are limited to a fixed fee.'
         result = score_evidence(evidence(text))
-        self.assertEqual(result['risk_scores']['exposure'], 1)
-        self.assertIn('conflicting_rules:exposure', result['review_reasons'])
-        self.assertEqual({m['status'] for m in result['rule_matches']}, {'deferred_conflict'})
+        self.assertEqual(result['risk_scores']['exposure'], 2)
+        self.assertIn('conflicting_rules_resolved:exposure', result['review_reasons'])
+        self.assertEqual({m['status'] for m in result['rule_matches']}, {'applied'})
 
     def test_confidence_and_party_names_do_not_change_risk(self):
         first = score_evidence(evidence('Alpha and Beta agree. ' + HIGH, probability=.51))
@@ -90,7 +97,7 @@ class ScoringTests(unittest.TestCase):
         record = evidence(HIGH)
         record['localization'] = 'chunk_fallback'
         result = score_evidence(record)
-        self.assertEqual(result['risk_total'], 3)
+        self.assertEqual(result['risk_scores'], result['starting_scores'])
         self.assertTrue(result['needs_review'])
 
     def test_category_specificity(self):

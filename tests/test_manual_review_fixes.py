@@ -26,8 +26,11 @@ class ManualReviewFixTests(unittest.TestCase):
         self.assertEqual(rows[0]['original_text'], text)
         self.assertEqual((rows[0]['char_start'], rows[0]['char_end']), (0, len(text)))
         result = score_clauses(rows)[0]
-        self.assertFalse(result['usable_for_scoring'])
-        self.assertTrue(result['needs_review'])
+        # v0.13: "may not be deemed a work for hire" no longer excludes the whole passage;
+        # the operative "hereby assigns" is read and the passage counts toward triage.
+        self.assertTrue(result['usable_for_scoring'])
+        self.assertTrue(any(m['rule_id'].endswith(':v2_ip_transfer') and m['status'] == 'applied'
+                            for m in result['rule_matches']))
 
     def test_operative_assignment_is_preserved(self):
         text = 'The Developer hereby assigns all rights in the deliverables to the Client.'
@@ -38,9 +41,9 @@ class ManualReviewFixTests(unittest.TestCase):
     def test_restricted_worldwide_exact_text(self):
         result = score(LICENSE, 'License Grant')
         self.assertEqual(result['original_text'], LICENSE)
+        # v0.13: worldwide meets the "soley ... in conjunction with" restriction in the middle.
         self.assertEqual(result['risk_scores']['scope'], 1)
-        self.assertFalse(result['usable_for_scoring'])
-        self.assertIn('wording_adjustment_requires_context', result['review_reasons'])
+        self.assertIn('conflicting_rules_resolved:scope', result['review_reasons'])
         for match in result['rule_matches']:
             self.assertEqual(LICENSE[match['char_start']:match['char_end']], match['quote'])
 

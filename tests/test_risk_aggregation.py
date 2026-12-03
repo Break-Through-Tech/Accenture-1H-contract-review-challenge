@@ -111,7 +111,8 @@ class AggregationTests(unittest.TestCase):
         chunks = fixture.joined(text='Intro. Customer may inspect Supplier records; audit costs are unlimited. End.')
         scored = score_clauses(extract_evidence(chunks, fixture.categories))
         result = aggregate_contracts(scored, contract_ids=['contract-A', 'no-detections'])
-        self.assertEqual(result[0]['triage_score'], 4)
+        # v0.13: Audit Rights now starts at 1/0/0/1 = 2; "unlimited" audit costs raise exposure to 2.
+        self.assertEqual(result[0]['triage_score'], 3)
         self.assertEqual(result[0]['clause_findings'], scored)
         self.assertEqual(result[1]['risk_level'], 'Review Required')
 

@@ -457,3 +457,82 @@ independent risk accuracy. Profiles, thresholds, signals, and aggregation are
 unchanged; final test predictions were not used. Use the `-final` directory;
 the intermediate v0.10 directory is retained from before clarifying review-reason
 labels for localized but unsupported evidence.
+
+## Real-wording rules and evidence filters (rules v0.13, profiles v0.2)
+
+Before this version, almost every clause kept its category's starting score:
+31 of 41 categories started at 1/1/0/1 = 3, the wording rules were mostly exact
+invented sentences, and a passage-wide check dropped any passage containing words
+such as "not", "if", "subject to" or "section". On the 61 validation contracts, 354
+of the 368 passages that counted toward triage scored exactly 3, and 44 contracts
+tied at 3.
+
+What changed:
+
+- **Passage filters.** A passage that only defines a term ("X means ..."), only
+  acknowledges ownership, or never mentions its category's subject matter is kept
+  for review but excluded from triage (`definition_only_not_operative`,
+  `acknowledgment_only_not_operative`, `clause_type_terms_absent`). The subject
+  terms in `CATEGORY_TERMS` were checked against lawyer-highlighted CUAD spans from
+  the **training split only**; categories where they kept less than ~86% of real
+  spans are not checked. For normally positive clause types (audit rights,
+  exclusivity, licenses, renewals, ...), a passage whose core phrase is negated or
+  excepted is excluded (`core_provision_negated_or_qualified`).
+- **Narrower safety check.** A rule is skipped only when a negation sits earlier in
+  the same clause, an exception or hedge sits within three words of the match, a
+  neighbouring sentence qualifies it, or the wording is hypothetical. Plain
+  conditions and cross-references ("if", "subject to Section 4") no longer block
+  rules or remove passages from triage; they are recorded as the limitation
+  `qualifying_language_present`.
+- **Real-wording rules** (`V2_RULES`, `v2_computed`), written from training-split
+  phrasings: worldwide / perpetual / territory / use restrictions; IP transfer and
+  broad IP scope; operative non-competes and exclusive dealing; change-of-control
+  and assignment consequences; covenants not to sue; sole discretion vs. mutual
+  obligations; successive renewals; liability caps and carve-outs. Number-reading
+  rules score time after termination, warranty length, notice periods, dollar
+  amounts and percentages. The old invented-sentence rules remain because the
+  synthetic tests use them; they do not match real contracts.
+- **Conflicts meet in the middle.** When rules disagree on one signal (for example
+  worldwide but "solely for internal use"), the signal takes the rounded-up average
+  and is flagged `conflicting_rules_resolved:<signal>`, instead of keeping the default.
+- **Starting scores (profiles v0.2, proposal).** 17 categories moved off 1/1/0/1:
+  higher for clauses that transfer rights, end the deal or carry large payments (IP
+  assignment, non-compete, exclusivity, change of control, termination for
+  convenience, covenant not to sue: severity 2; liquidated damages, minimum
+  commitment, revenue sharing: exposure 2), lower for routine ones (third-party
+  beneficiary, warranty duration, notice period, insurance, audit rights,
+  non-transferable license, employee non-solicit, non-disparagement). **These need
+  advisor confirmation.**
+- **Dashboard tie-break.** Contracts with equal scores are ordered by High groups,
+  then Medium groups (`frontend/components/dashboard/aggregate.ts`).
+
+```sh
+python3 -B -m unittest discover -s tests -q
+python3 -B -m risk_scoring.run --validation --output-dir results/risk_scoring/frontend-demo-v0.13
+```
+
+All 153 tests pass (139 existing, 14 new in `tests/test_v2_wording.py`). Existing
+tests that encoded the old blanket-deferral policy were updated; each change carries
+a `v0.13` comment saying why.
+
+Results on the 61 validation contracts (v0.12 → v0.13):
+
+| | v0.12 | v0.13 |
+|---|---|---|
+| Contract scores | 44 at 3, 7 at 4, 10 Review Required | 1 at 2, 5 at 3, 34 at 4, 13 at 5, 3 at 6, 5 Review Required |
+| Contract levels | 0 Low, 51 Medium, 0 High | 1 Low, 52 Medium, 3 High |
+| Passages counting toward triage | 368 | 950 |
+| Passages flagged for review | 2,051 | 1,905 |
+| Contracts changing level if the Low/Medium line moves 3 → 4 | 44 | 18 |
+
+Against the 50-clause stand-in ranking in `validation/baseline_rankings.csv`
+(written by Claude as an AI stand-in for the advisor, frozen before these rules were
+written, and not used to tune them): bucket agreement 32% → 46%, weighted kappa
+0.06 → 0.22, Spearman 0.42 → 0.34. The v0.12 Spearman was inflated because the
+sample included every one of the few non-3 clauses; v0.13 also raises some
+wrong-category passages through the new starting scores. Full tables:
+`results/risk_validation/`. These are not advisor-validated results: re-run
+`validation/compare_rankings.py` once the advisor fills in
+`validation/advisor_rankings_blank.csv`. All three High contracts come from one
+pattern (one party may terminate without cause), and the one Low contract has a
+single usable passage. Final test predictions were not used.

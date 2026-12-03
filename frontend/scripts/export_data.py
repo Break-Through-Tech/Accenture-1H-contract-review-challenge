@@ -189,7 +189,7 @@ def per_category_test(repo, categories):
     return rows
 
 
-def export_metrics(repo, out, categories, clauses, contracts, run, sha):
+def export_metrics(repo, out, categories, clauses, contracts, run, sha, branch='feat/risk-scoring'):
     res = repo / 'results'
     summary = json.loads((res / f'training/15ep/{FINAL_RUN}/summary.json').read_text())
     final_rows = per_category_test(repo, categories)
@@ -250,7 +250,7 @@ def export_metrics(repo, out, categories, clauses, contracts, run, sha):
             'findingsInTriage': int(clauses.included_in_triage.sum()),
             'findingsNeedingReview': int(clauses.needs_review.sum()),
             'probabilitySource': f'results/training/15ep/{FINAL_RUN}/val_probs.npy',
-            'riskScoringBranch': 'feat/risk-scoring', 'riskScoringCommit': sha,
+            'riskScoringBranch': branch, 'riskScoringCommit': sha,
             'threshold': 0.5,
         },
     }
@@ -263,13 +263,14 @@ def main():
     ap.add_argument('--run', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--commit', help='feat/risk-scoring commit the --repo checkout was taken from')
+    ap.add_argument('--branch', default='feat/risk-scoring', help='branch the risk_scoring code was taken from')
     args = ap.parse_args()
     categories = json.loads((args.repo / 'data/processed/categories.json').read_text())
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'categories.json').write_text(json.dumps(categories, indent=1))
     clauses, contracts = export_contracts(args.repo, args.run, args.out, categories)
     export_rubric(args.repo, args.out)
-    export_metrics(args.repo, args.out, categories, clauses, contracts, args.run, args.commit)
+    export_metrics(args.repo, args.out, categories, clauses, contracts, args.run, args.commit, args.branch)
     print(f'Exported {len(contracts)} contracts and {len(clauses)} findings to {args.out}')
 
 

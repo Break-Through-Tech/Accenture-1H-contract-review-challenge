@@ -1,8 +1,9 @@
 {
   "schema_version": "1.0",
-  "profile_version": "0.1.0-proposed",
+  "profile_version": "0.2.0-proposed",
   "status": "proposed_heuristics_not_human_labeled_ground_truth",
   "advisor_review_status": "pending",
+  "change_note": "v0.2: starting scores for 17 clause types are a team proposal (higher for clauses that transfer rights or end deals, lower for routine ones). They need advisor confirmation.",
   "category_source": "data/processed/categories.json",
   "purpose": "Category-specific starting profiles for wording-based review; not final clause ratings or executable scoring rules.",
   "principles": [
@@ -141,7 +142,7 @@
     "Audit Rights": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
@@ -190,7 +191,7 @@
     },
     "Change Of Control": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -240,7 +241,7 @@
     },
     "Covenant Not To Sue": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -315,7 +316,7 @@
     },
     "Exclusivity": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -391,7 +392,7 @@
     "Insurance": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
@@ -415,7 +416,7 @@
     },
     "Ip Ownership Assignment": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -518,7 +519,7 @@
         "severity": 1,
         "scope": 1,
         "imbalance": 0,
-        "exposure": 1
+        "exposure": 2
       },
       "starting_score_explanation": "Predetermined payment consequences create exposure that depends on triggers, amounts, and limits.",
       "wording_or_context_for_review": {
@@ -543,7 +544,7 @@
         "severity": 1,
         "scope": 1,
         "imbalance": 0,
-        "exposure": 1
+        "exposure": 2
       },
       "starting_score_explanation": "Minimum purchase, payment, or performance commitments can create obligations despite reduced demand.",
       "wording_or_context_for_review": {
@@ -618,7 +619,7 @@
         "severity": 1,
         "scope": 1,
         "imbalance": 0,
-        "exposure": 1
+        "exposure": 0
       },
       "starting_score_explanation": "Employee-solicitation restrictions can affect hiring flexibility.",
       "wording_or_context_for_review": {
@@ -640,7 +641,7 @@
     },
     "Non-Compete": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -668,7 +669,7 @@
         "severity": 1,
         "scope": 1,
         "imbalance": 0,
-        "exposure": 1
+        "exposure": 0
       },
       "starting_score_explanation": "Communication restrictions can affect conduct and remedies, depending on scope and exceptions.",
       "wording_or_context_for_review": {
@@ -691,7 +692,7 @@
     "Non-Transferable License": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
@@ -716,7 +717,7 @@
     "Notice Period To Terminate Renewal": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
@@ -843,7 +844,7 @@
         "severity": 1,
         "scope": 1,
         "imbalance": 0,
-        "exposure": 1
+        "exposure": 2
       },
       "starting_score_explanation": "Sharing formulas create payment and verification dependencies.",
       "wording_or_context_for_review": {
@@ -915,7 +916,7 @@
     },
     "Termination For Convenience": {
       "initial_scores": {
-        "severity": 1,
+        "severity": 2,
         "scope": 1,
         "imbalance": 0,
         "exposure": 1
@@ -941,7 +942,7 @@
     "Third Party Beneficiary": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
@@ -1041,7 +1042,7 @@
     "Warranty Duration": {
       "initial_scores": {
         "severity": 1,
-        "scope": 1,
+        "scope": 0,
         "imbalance": 0,
         "exposure": 1
       },
