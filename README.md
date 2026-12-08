@@ -11,7 +11,7 @@
 | Aarabhi Kuchi       | @AarabhiRK    | Data collection, exploratory data analysis (EDA), dataset documentation  |
 | Jeslyn Chang        | @se1yu  | Data preprocessing, feature engineering, data validation                 |
 | Dzifa Thomas        | @dzifathomas  | Model evaluation, performance analysis, results interpretation           |
-| Safina Thapa        | @safinathapa  | Data cleaning, preprocessing, and data validation                        |
+| Safina Thapa        | @safinathapa  | Data preprocessing, NLP data preparation, rule-based risk scoring, clause validation, and testing|
 | Jackie Perales      | @jperal246    | Text-to-numbers features, baseline vs. transformer comparison, results write-up |
 | Avigya (Avi) Paudel | @avi161       | Model evaluation, training, optimization, exploratory data analysis (EDA)|
 ---
