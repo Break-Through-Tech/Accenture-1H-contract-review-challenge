@@ -207,36 +207,26 @@ The full per-category table (Legal-BERT vs. the baseline in all 40 measurable ca
 
 ## 💬 **Discussion and Reflection**
 
-### What worked
+### What went well?
 
-**Fine-tuning a legal-domain transformer.** Legal-BERT beat the TF-IDF baseline by a wide margin, and the gains were largest where meaning depends on context. Non-Disparagement rose from 0.22 to 0.57 F1 and Joint IP Ownership from 0.56 to 0.80. A bag of words sees "license" and "transfer" in both a License Grant and a Non-Transferable License, while the transformer reads the sentence. Legal-BERT also beat RoBERTa in 23 of 40 categories, but RoBERTa was better on Exclusivity (0.66 vs 0.51) and Minimum Commitment (0.61 vs 0.49), so the two models have different strengths.
+**Fine-tuning a legal-domain transformer.** Legal-BERT beat the TF-IDF baseline by a wide margin, and the gains were largest
 
-**Fixing the recall problem with class weights.** The first Legal-BERT was far more precise than the baseline but flagged only 2,017 chunk-category pairs against the baseline's 3,208, because rare-clause probabilities rarely crossed 0.5. Adding class weights was the biggest single improvement: test macro F1 rose from 0.569 to 0.658 per chunk and from 0.694 to 0.788 per contract. Focal loss and Optuna tuning added a smaller gain (0.666 and 0.802), and a second seed gave nearly the same validation score (0.654 vs 0.662).
+**Fixing the recall problem with class weights.** Adding class weights was the biggest single improvement to Legal-BERT
 
 **Splitting by contract.** No contract appears in two splits, so chunks from one agreement cannot leak into validation or test.
 
-**An explainable risk rubric.** CUAD says which clauses appear, not how risky they are, so we scored risk with four transparent signals instead of a trained model. Every score quotes the text that triggered it, swapping party names never changes a score, and a contract with no usable evidence is marked Review Required instead of getting a score it has not earned.
+**An explainable risk rubric.** CUAD says which clauses appear, not how risky they are, so we scored risk with four transparent signals instead of a trained model.
 
-### What didn't work, and why
+### What didn't go as well?
 
-**Rare clauses are still the weak spot.** Of 91 rare clauses in the test contracts the model found 61 (67%), compared with 83% overall, and only 61 of its 94 rare-clause flags were correct. Six clause types remain below 0.5 F1. The causes are few training examples and wording that overlaps with common clauses, and the rarest types appear in only about 3% of contracts. Loss functions and tuning could not manufacture signal that the data does not contain, which is why more labeled examples is our top recommendation.
+**Rare clauses are still the weak spot.** Six clause types remain below 0.5 F1. The causes are few training examples and wording that overlaps with common clauses, and the rarest types appear in only about 3% of contracts. 
 
 **Hard common clauses stayed hard.** Post-Termination Services, IP Ownership Assignment, Change Of Control, Minimum Commitment, Exclusivity, Effective Date and Volume Restriction improved but stayed between 0.40 and 0.55 F1. They share vocabulary such as "termination," "exclusive" and "date" with other clauses.
 
-**The risk scores agree only moderately with our reference.** Exact Low/Medium/High agreement with an AI stand-in rater rose from 32% to 46% (weighted kappa from 0.06 to 0.22) after we revised the rules. However, rank correlation did not improve (Spearman 0.42 before, 0.34 after), and the pipeline rated only 1 of the 7 clauses the stand-in rated High as High. The scores take just five distinct values, which limits how finely they can order clauses. In 13 of the 50 sampled clauses, the passage was not really the labeled category but was scored anyway, so detection mistakes flow straight into risk. The reference is an AI stand-in, not a lawyer, which is why expert validation is our next step.
+**The risk scores agree only moderately with our reference.** In 13 of the 50 sampled clauses, the passage was not really the labeled category but was scored anyway, so detection mistakes flow straight into risk. The reference is an AI stand-in, which is why expert validation is our next step.
 
 **"High" is not yet reader-specific.** A termination-for-convenience right is a risk for one party and a benefit for the other, but the score does not know which side the reviewer is on.
 
-### Limitations of our evaluation
-
-- Early model comparisons used one run and one seed per model, so differences under about 0.02 F1 are within noise.
-- The TF-IDF baseline trained on 408 contracts and the transformers on 347, which slightly favors the baseline.
-- We chose the loss, class weights and final model on the validation set. We also scored the test set for several runs to build the comparison, so the test numbers describe a progression and should not be read as a single untouched evaluation.
-- Chunk-level and contract-level scores measure different things and should only be compared within the same column.
-
-### What we would do differently
-
-We would write the class-weighting step into the first training run, since the precision-over-recall imbalance was predictable from the class distribution. We would also get an expert rating of the risk rubric earlier, and decide up front how missing clauses should affect a contract's score.
 
 --
 
