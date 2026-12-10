@@ -163,25 +163,9 @@ Legal-BERT vs. the baseline, over the 40 measurable categories: **28 improved, 5
 - **Final per-category evaluation and error analysis (Tasks #4 and #5).** Re-score the tuned model on the test set, and inspect false positives and false negatives for the 13 rare categories to find patterns in the mistakes.
 - **Contract-level scores.** Roll chunk predictions up to the contract level (a clause split across two chunks currently counts twice), which is also what the risk-scoring layer needs.
 - **Rare categories.** More training signal is needed for Most Favored Nation, Unlimited License, Third Party Beneficiary, Source Code Escrow and Price Restrictions: data augmentation, combining RoBERTa and Legal-BERT (they have different strengths), or reporting these categories with confidence intervals.
-- **November milestone.** Build and calibrate the rule-based four-signal risk-scoring layer, assemble the end-to-end pipeline, and validate the risk rankings against the advisor's hand-ranked clauses (Spearman correlation and bucket agreement).
-
----
-
-## 📝 **License**
-
-Specify how your project can be used by others. Choose an appropriate license and link it here (e.g., MIT, Apache 2.0). Make sure your Challenge Advisor approves of the selected license type. 
-
-**Example:**
-This project is licensed under the MIT License.
-
----
-
-## 📄 **References** (Optional but encouraged)
-
-Cite relevant papers, articles, or resources that supported your project.
 
 ---
 
 ## 🙏 **Acknowledgements** 
 
-Thank your Challenge Advisor, host company representatives, TA, and others who supported your project.
+Thank your Challenge Advisor, Krol Mathias, and our Coach, Harshini Donepudi, who supported our project.
