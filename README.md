@@ -1,162 +1,172 @@
 # Accenture Contract Review Challenge: Clause Detection and Risk Triage on CUAD
 
+A two-stage system that finds the 41 CUAD clause types in commercial contracts with a fine-tuned Legal-BERT classifier, then rates each found clause Low, Medium or High risk with an explainable, rule-based rubric and ranks contracts in a reviewer-facing web app.
+
 ---
 
 ### 👥 **Team Members**
 
+| Name                | GitHub Handle | Contribution                                                                                      |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| Erin Sur            | @erinsur      | Data exploration, visualization, overall project coordination                                     |
+| Aarabhi Kuchi       | @AarabhiRK    | Data collection, exploratory data analysis (EDA), dataset documentation                           |
+| Jeslyn Chang        | @se1yu        | Data preprocessing, feature engineering, data validation                                          |
+| Dzifa Thomas        | @dzifathomas  | Model evaluation, performance analysis, results interpretation                                    |
+| Safina Thapa        | @safinathapa  | Data preprocessing, NLP data preparation, rule-based risk scoring, clause validation, and testing |
+| Jackie Perales      | @jperal246    | Text-to-numbers features, baseline vs. transformer comparison, results write-up                   |
+| Avigya (Avi) Paudel | @avi161       | Model evaluation, training, optimization, exploratory data analysis (EDA)                         |
 
-| Name                | GitHub Handle | Contribution                                                             |
-|---------------------|---------------|--------------------------------------------------------------------------|
-| Erin Sur            | @erinsur      | Data exploration, visualization, overall project coordination            |
-| Aarabhi Kuchi       | @AarabhiRK    | Data collection, exploratory data analysis (EDA), dataset documentation  |
-| Jeslyn Chang        | @se1yu  | Data preprocessing, feature engineering, data validation                 |
-| Dzifa Thomas        | @dzifathomas  | Model evaluation, performance analysis, results interpretation           |
-| Safina Thapa        | @safinathapa  | Data preprocessing, NLP data preparation, rule-based risk scoring, clause validation, and testing|
-| Jackie Perales      | @jperal246    | Text-to-numbers features, baseline vs. transformer comparison, results write-up |
-| Avigya (Avi) Paudel | @avi161       | Model evaluation, training, optimization, exploratory data analysis (EDA)|
 ---
 
 ## 🎯 **Project Highlights**
 
-- Built a chunk-based, multi-label clause classifier for the 41 CUAD clause categories: contracts are split into overlapping 512-token chunks and each chunk gets 41 yes/no labels.
-- Established a TF-IDF + one-vs-rest logistic regression baseline (test micro F1 0.591, macro F1 0.517) and fine-tuned two transformer encoders, `roberta-base` and `nlpaueb/legal-bert-base-uncased`.
-- **Legal-BERT is the final model: test micro F1 0.703 and macro F1 0.569**, beating the baseline in 28 of the 40 measurable categories, with eight categories now at F1 ≥ 0.80 (Governing Law, Parties, Expiration Date, Anti-Assignment, Renewal Term, Cap On Liability, Audit Rights, Joint IP Ownership).
-- Identified the main remaining gap: the transformer is far more precise than the baseline but under-predicts rare clauses (recall 0 on four categories at a 0.5 threshold). Per-category threshold tuning and class weighting are the next step before the risk-scoring layer in November.
+- **Pipeline:** contract text → 512-token chunks (128 overlap) → Legal-BERT clause probabilities → clause-level roll-up → rule-based risk score → ranked review queue with the evidence highlighted.
+- **Final clause classifier:** fine-tuned `nlpaueb/legal-bert-base-uncased` with focal loss, class weights and Optuna tuning. Macro F1 is **0.666 per chunk** and **0.802 per contract**, up from a TF-IDF + logistic regression baseline at 0.517 per chunk.
+- **Explainable risk scoring:** CUAD labels which clauses appear, not how risky they are, so risk is scored with a transparent rubric (four signals, each 0 to 2) instead of a trained model. Every score quotes the text that triggered it.
+- **Reviewer web app:** triage dashboard, contract copilot, model and methodology pages, and batch analysis.
+- **Main remaining gap:** rare clause types. Six types are still below 0.5 F1.
 
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-**Provide step-by-step instructions so someone else can run your code and reproduce your results. Depending on your setup, include:**
+**Web app (Contract Risk Review):** the reviewer-facing frontend lives in [`frontend/`](frontend/README.md) and its model inference service in [`space/`](space/README.md). See [`frontend/README.md`](frontend/README.md) to run it locally.
 
-* How to clone the repository
-* How to install dependencies
-* How to set up the environment
-* How to access the dataset(s)
-* How to run the notebook or scripts
+**Notebooks and training code:**
 
-**Web app (Contract Risk Review):** a reviewer-facing frontend lives in [`frontend/`](frontend/README.md) (triage dashboard, contract copilot, model and methodology pages, batch analysis), with its model inference service in [`space/`](space/README.md). See [`frontend/README.md`](frontend/README.md) to run it locally.
+```bash
+# TODO (team): confirm and fill in the exact commands below
+git clone https://github.com/Break-Through-Tech/Accenture-1H-contract-review-challenge.git
+cd Accenture-1H-contract-review-challenge
+# TODO: create environment and install dependencies (requirements file / environment.yml?)
+# TODO: how to download CUAD and where to place it
+# TODO: which notebook to run first, and where trained weights are loaded from
+```
+
+CUAD is available from the original authors (Hendrycks et al.) and is released under CC BY 4.0.
 
 ---
 
 ## 🏗️ **Project Overview**
 
-**Describe:**
+This project was built in the Break Through Tech AI Program (Fall 2026) with Accenture as the AI Studio host company.
 
-- How this project is connected to the Break Through Tech AI Program
-- Your AI Studio host company and the project objective and scope
-- The real-world significance of the problem and the potential impact of your work
+**Problem.** Reviewing a contract for risky terms is slow, expert work, and reviewers need to know where to look first. For example, a clause can say an agreement continues "perpetually" while another section lets one side terminate for convenience on 45 days' notice. A useful tool should surface both and say why it matters.
+
+**Objective.** Build a system that (1) finds which clause types appear in a contract and where, (2) judges how risky each clause is, and (3) ranks contracts so reviewers see the biggest concerns first.
+
+**Milestones.** 1. Process the CUAD dataset and prepare it. 2. Detect the clauses. 3. Rate the risk.
+
+**Scope and limits.** The tool is a triage aid, not legal advice. It supports a reviewer and does not replace one. Risk scores are not yet validated by a lawyer (see Next Steps).
 
 ---
 
 ## 📊 **Data Exploration**
 
-**You might consider describing the following (as applicable):**
+**Dataset.** [CUAD](https://www.atticusprojectai.org/cuad), the Contract Understanding Atticus Dataset: 510 commercial contracts from public SEC filings, with lawyer-highlighted spans for 41 clause types. A typical contract contains about 13 of the 41 types.
 
-* The dataset(s) used: origin, format, size, type of data
-* Data exploration and preprocessing approaches
-* Insights from your Exploratory Data Analysis (EDA)
-* Challenges and assumptions when working with the dataset(s)
+**Splits.** Split by contract, never by chunk, so no contract appears in two sets.
 
-**Potential visualizations to include:**
+| Split      | Contracts | Use                      |
+| ---------- | --------- | ------------------------ |
+| Training   | 347       | Fitting the model        |
+| Validation | 61        | Tuning                   |
+| Test       | 102       | Scored once, at the end  |
 
-* Plots, charts, heatmaps, feature visualizations, sample dataset images
+**Preprocessing.** Each contract is cut into 512-token chunks that overlap by 128 tokens. Each chunk gets 41 yes/no labels derived from the lawyer highlights.
+
+**Key challenge: class imbalance.** The rarest clause types appear in only about 3% of contracts, and their wording overlaps with more common clauses. Price Restrictions has no positive test chunks, so 40 categories are measurable on the chunk-level test set.
 
 ---
 
 ## 🧠 **Model Development**
 
-**You might consider describing the following (as applicable):**
+### Clause classifier
 
-* Model(s) used (e.g., CNN with transfer learning, regression models)
-* Feature selection and Hyperparameter tuning strategies
-* Training setup (e.g., % of data for training/validation, evaluation metric, baseline performance)
+| Setting        | Choice                                           |
+| -------------- | ------------------------------------------------ |
+| Task           | Multi-label classification, 41 clause types      |
+| Base model     | `nlpaueb/legal-bert-base-uncased`                |
+| Loss           | Focal loss + class weights                       |
+| Tuning         | Optuna                                           |
+| Decision rule  | Probability ≥ 0.5                                |
+| Roll-up        | A clause is present in a contract if any of its chunks scores ≥ 0.5 |
 
+A second random seed gave nearly the same validation chunk F1 (0.654 vs 0.662), so the gain was not luck.
+
+### Risk scorer (rules, no risk labels)
+
+Each located clause is scored on four signals, each from 0 to 2:
+
+| Signal    | Question it answers                                                          |
+| --------- | ---------------------------------------------------------------------------- |
+| Severity  | What happens if the clause applies? Limited, material or major.              |
+| Scope     | How much does it cover: conduct, assets, territory, time?                    |
+| Imbalance | Does it favor one party in rights, duties or discretion?                     |
+| Exposure  | How large or unbounded is the financial or operational commitment?           |
+
+Totals map to **Low (0-2)**, **Medium (3-5)** and **High (6-8)**. Each clause type starts from a default profile, and wording rules adjust it and quote the matched text. Scoring is neutral by design: swapping the parties' names never changes a score, and model confidence never changes risk.
+
+**Contract-level triage.** Locate the passage inside the flagged chunk (keeping exact character positions) → score it → merge overlapping passages so one provision counts once → the contract takes its highest group score and joins the ranked queue.
+
+- **No usable evidence:** the contract is marked *Review Required* instead of getting a score it has not earned.
+- **Missing clauses:** listed as *Not detected, review*, and not yet counted as a penalty, because "not found" can mean the model missed it.
+
+**Example.** A real CUAD contract (Cardlytics maintenance agreement with Bank of America, SEC filing 2018, CC BY 4.0) says the agreement continues "perpetually," yet Section 5.1 lets Bank of America terminate for convenience on 45 days' notice. The tool flags *Termination For Convenience* as **High, 6/8** (Severity 2, Scope 1, Imbalance 2, Exposure 1).
 
 ---
 
 ## 📈 **Results & Key Findings**
 
-*Source: [`notebooks/Baseline_vs_Transformer_Comparison.ipynb`](notebooks/Baseline_vs_Transformer_Comparison.ipynb). Full tables are in [`results/comparison/`](results/comparison/).*
+*Sources: [`notebooks/Baseline_vs_Transformer_Comparison.ipynb`](notebooks/Baseline_vs_Transformer_Comparison.ipynb) and [`results/comparison/`](results/comparison).*
 
-All models are scored on the same 2,898 test chunks (102 held-out contracts) with a fixed 0.5 decision threshold. Price Restrictions has no positive test chunks, so it is excluded from the averages and 40 categories are measured. Micro F1 pools every decision (dominated by common clauses); macro F1 averages the categories equally (fair to rare clauses). The test set was used once, for these numbers only.
+### From baseline to final model
 
-### Overall
+| Model                                   | Per-chunk macro F1 | Per-contract macro F1 |
+| --------------------------------------- | ------------------ | --------------------- |
+| TF-IDF + logistic regression (baseline) | 0.517              | not reported          |
+| RoBERTa (`roberta-base`)                | 0.524              | 0.645                 |
+| Legal-BERT                              | 0.569              | 0.694                 |
+| Legal-BERT + class weights              | 0.658              | 0.788                 |
+| **Legal-BERT + focal loss + Optuna (final)** | **0.666**     | **0.802**             |
 
-| Model | Precision (micro) | Recall (micro) | **Micro F1** | **Macro F1** |
-|---|---:|---:|---:|---:|
-| TF-IDF + logistic regression (baseline) | 0.519 | 0.686 | 0.591 | 0.517 |
-| RoBERTa (`roberta-base`), 15 epochs | 0.756 | 0.638 | 0.692 | 0.524 |
-| **Legal-BERT (`nlpaueb/legal-bert-base-uncased`), 15 epochs** | 0.774 | 0.643 | **0.703** | **0.569** |
+<!-- TODO (team): state whether each row is validation or test. The test set should be scored once, for the final model only. -->
 
-Fine-tuning a transformer clearly beats the bag-of-words baseline: +0.11 micro F1 and +0.05 macro F1 for Legal-BERT. Legal-BERT, pre-trained on legal text, also beats RoBERTa in 23 of 40 categories and was selected on the validation set (macro average precision 0.593 vs 0.542), so it is the final model.
+The original three-model comparison at a fixed 0.5 threshold (2,898 test chunks from 102 held-out contracts) was:
 
-### Per-category comparison: baseline vs. transformers
+| Model                                   | Precision (micro) | Recall (micro) | Micro F1  | Macro F1  |
+| --------------------------------------- | ----------------- | -------------- | --------- | --------- |
+| TF-IDF + logistic regression (baseline) | 0.519             | 0.686          | 0.591     | 0.517     |
+| RoBERTa, 15 epochs                      | 0.756             | 0.638          | 0.692     | 0.524     |
+| Legal-BERT, 15 epochs                   | 0.774             | 0.643          | **0.703** | **0.569** |
 
-Legal-BERT vs. the baseline, over the 40 measurable categories: **28 improved, 5 about the same, 7 got worse** (a change of more than 0.02 F1 counts as a real change; the run-to-run noise is about ±0.01). Sorted by the size of the change. `\*` marks categories with fewer than 20 positive test chunks, where one chunk more or less moves the score a lot.
-
-| Category | Test chunks | TF-IDF F1 | RoBERTa F1 | Legal-BERT F1 | Change (Legal-BERT vs TF-IDF) | Result |
-|---|---:|---:|---:|---:|---:|---|
-| Non-Disparagement \* | 15 | 0.22 | 0.00 | 0.57 | +0.35 | improved |
-| Joint Ip Ownership \* | 15 | 0.56 | 0.24 | 0.80 | +0.24 | improved |
-| Non-Transferable License | 43 | 0.44 | 0.68 | 0.68 | +0.24 | improved |
-| Irrevocable Or Perpetual License | 31 | 0.51 | 0.68 | 0.72 | +0.21 | improved |
-| Non-Compete | 64 | 0.57 | 0.61 | 0.77 | +0.21 | improved |
-| Uncapped Liability | 23 | 0.53 | 0.67 | 0.72 | +0.19 | improved |
-| Expiration Date | 111 | 0.67 | 0.87 | 0.84 | +0.17 | improved |
-| Liquidated Damages | 28 | 0.47 | 0.43 | 0.64 | +0.16 | improved |
-| Cap On Liability | 122 | 0.67 | 0.80 | 0.83 | +0.16 | improved |
-| Renewal Term | 42 | 0.68 | 0.83 | 0.83 | +0.15 | improved |
-| Termination For Convenience | 50 | 0.50 | 0.61 | 0.64 | +0.14 | improved |
-| Governing Law | 138 | 0.77 | 0.89 | 0.90 | +0.13 | improved |
-| Effective Date | 99 | 0.43 | 0.55 | 0.55 | +0.12 | improved |
-| Agreement Date | 100 | 0.67 | 0.77 | 0.79 | +0.12 | improved |
-| Audit Rights | 94 | 0.71 | 0.79 | 0.82 | +0.11 | improved |
-| Anti-Assignment | 136 | 0.72 | 0.86 | 0.83 | +0.11 | improved |
-| Post-Termination Services | 85 | 0.38 | 0.50 | 0.49 | +0.11 | improved |
-| Notice Period To Terminate Renewal | 28 | 0.54 | 0.67 | 0.64 | +0.10 | improved |
-| Document Name | 113 | 0.65 | 0.72 | 0.75 | +0.10 | improved |
-| Parties | 147 | 0.78 | 0.81 | 0.88 | +0.10 | improved |
-| Ip Ownership Assignment | 65 | 0.39 | 0.48 | 0.48 | +0.09 | improved |
-| License Grant | 152 | 0.68 | 0.80 | 0.77 | +0.08 | improved |
-| Insurance | 71 | 0.69 | 0.81 | 0.77 | +0.08 | improved |
-| No-Solicit Of Employees \* | 19 | 0.65 | 0.60 | 0.72 | +0.07 | improved |
-| Revenue/Profit Sharing | 93 | 0.61 | 0.73 | 0.67 | +0.06 | improved |
-| Rofr/Rofo/Rofn | 49 | 0.62 | 0.60 | 0.67 | +0.05 | improved |
-| Exclusivity | 90 | 0.48 | 0.66 | 0.51 | +0.04 | improved |
-| Minimum Commitment | 103 | 0.46 | 0.61 | 0.49 | +0.04 | improved |
-| Change Of Control | 65 | 0.41 | 0.45 | 0.43 | +0.02 | about the same |
-| Volume Restriction | 33 | 0.39 | 0.36 | 0.40 | +0.01 | about the same |
-| Most Favored Nation \* | 5 | 0.00 | 0.00 | 0.00 | +0.00 | about the same |
-| Unlimited/All-You-Can-Eat-License \* | 5 | 0.00 | 0.00 | 0.00 | +0.00 | about the same |
-| Covenant Not To Sue | 59 | 0.60 | 0.47 | 0.59 | -0.01 | about the same |
-| Competitive Restriction Exception | 31 | 0.22 | 0.22 | 0.16 | -0.06 | got worse |
-| Affiliate License-Licensee | 31 | 0.49 | 0.26 | 0.42 | -0.07 | got worse |
-| Warranty Duration \* | 17 | 0.53 | 0.57 | 0.44 | -0.08 | got worse |
-| No-Solicit Of Customers \* | 18 | 0.52 | 0.18 | 0.37 | -0.15 | got worse |
-| Third Party Beneficiary \* | 15 | 0.27 | 0.00 | 0.00 | -0.27 | got worse |
-| Affiliate License-Licensor | 22 | 0.55 | 0.17 | 0.16 | -0.39 | got worse |
-| Source Code Escrow \* | 2 | 0.67 | 0.00 | 0.00 | -0.67 | got worse |
-| Price Restrictions | 0 | – | – | – | – | not measurable |
-
-![Per-category F1, TF-IDF baseline vs Legal-BERT](results/comparison/baseline_vs_transformer_f1.png)
+The full per-category table (Legal-BERT vs. the baseline in all 40 measurable categories) is in [`results/comparison/`](results/comparison) and the notebook above.
 
 ### Key findings
 
-**1. The transformer helps most where meaning depends on context, not keywords.** The largest gains are clauses that the baseline confused with neighbouring clause types: Non-Disparagement (0.22 → 0.57), Joint IP Ownership (0.56 → 0.80), Non-Transferable License (0.44 → 0.68), Irrevocable Or Perpetual License (0.51 → 0.72), Non-Compete (0.57 → 0.77), Uncapped Liability (0.53 → 0.72) and Liquidated Damages (0.47 → 0.64). A bag of words sees *license* and *transfer* in both a License Grant and a Non-Transferable License; the transformer reads the sentence.
+1. **Transformers help most where meaning depends on context.** The largest gains over the baseline are Non-Disparagement (0.22 → 0.57), Joint IP Ownership (0.56 → 0.80), Non-Transferable License (0.44 → 0.68) and Non-Compete (0.57 → 0.77).
+2. **Core clauses became reliable.** In the first Legal-BERT run, Governing Law reached F1 0.90, Parties 0.88, Expiration Date 0.84, Anti-Assignment 0.83, Renewal Term 0.83, Cap On Liability 0.83 and Audit Rights 0.82. The baseline had no category at 0.80 or above.
+3. **Class weights and focal loss gave the biggest later gains.** The first Legal-BERT model was far more precise than the baseline but under-predicted rare clauses. Adding class weights lifted per-chunk macro F1 from 0.569 to 0.658, and focal loss with Optuna tuning brought it to 0.666.
+4. **Rare clauses remain the hardest.** Of 91 rare clauses in the test contracts, the model found 61 (67%), versus 83% overall. About 1 in 3 rare-clause flags is a false alarm (61 of 94 flags were correct). Six clause types, including Most Favored Nation and Third Party Beneficiary, are still below 0.5 F1, each with 33 or fewer test examples.
 
-**2. The core clauses become reliable.** Governing Law 0.90, Parties 0.88, Expiration Date 0.84, Anti-Assignment 0.83, Renewal Term 0.83, Cap On Liability 0.83, Audit Rights 0.82. The baseline had no category at F1 ≥ 0.80; Legal-BERT has eight.
+### Caveats
 
-**3. The hard common categories are still hard.** Post-Termination Services, IP Ownership Assignment, Change Of Control, Minimum Commitment, Exclusivity, Effective Date and Volume Restriction all improve but stay between F1 0.40 and 0.55. They share vocabulary with other clauses (*termination*, *exclusive*, *date*). The number of weak categories (F1 < 0.5) only falls from 15 to 14. RoBERTa is noticeably better than Legal-BERT on two of these, Exclusivity (0.66 vs 0.51) and Minimum Commitment (0.61 vs 0.49), so the two models have different strengths.
-
-**4. Rare categories got worse.** All seven categories that declined have fewer than 125 training chunks, and most have fewer than 20 test chunks: Source Code Escrow (0.67 → 0.00, but only 2 test chunks), Affiliate License-Licensor (0.55 → 0.16), Third Party Beneficiary (0.27 → 0.00), No-Solicit Of Customers (0.52 → 0.37), Warranty Duration, Affiliate License-Licensee and Competitive Restriction Exception. Four categories are never predicted at all on the test set at the 0.5 threshold: Most Favored Nation, Unlimited/All-You-Can-Eat-License, Third Party Beneficiary and Source Code Escrow.
-
-**5. Why: precision went up, recall went down.** Legal-BERT has higher precision than the baseline in 33 of 40 categories, but higher recall in only 10. It flags 2,017 chunk-category pairs on the test set versus 3,208 for the baseline (2,429 are truly positive), so it under-predicts. The baseline's `class_weight='balanced'` forced it to say "yes" often (high recall, many false alarms); the transformers were trained with no class weights and a fixed 0.5 threshold, so their probabilities for rare clauses rarely cross 0.5. For contract risk review a missed clause costs more than a false alarm, so recall matters more. This makes per-category threshold tuning and class weighting (Milestone 2, Task #3) the most important next step: lowering the threshold for rare categories should recover much of the lost recall while keeping most of the precision gain.
-
-**Caveats.** Scores are per chunk, not per contract. Each model was trained once with one seed. The baseline trained on all 408 training contracts while the transformers trained on 347 (61 were held out for validation), which slightly favors the baseline. Categories with very few test examples have unreliable scores, and Price Restrictions cannot be evaluated on this test set.
+- Chunk-level scores and contract-level scores measure different things, so compare numbers only within the same column.
+- Categories with very few test examples have unreliable scores.
+- The risk rubric has not yet been validated by a legal expert. Agreement with an AI stand-in rater rose from 32% to 46%, which is encouraging but not a substitute for expert review.
+- "High" currently means high risk in the abstract, not high risk for a specific party. For example, a termination-for-convenience right is a concern for the counterparty and a benefit for the party holding it.
 
 ---
 
-## 🙏 **Acknowledgements** 
+## 🔭 **Next Steps**
 
-Thank your Challenge Advisor, Krol Mathias, and our Coach, Harshini Donepudi, who supported our project.
+1. **Validate the risk scores.** Our advisor rates the same 50 clauses, so agreement is measured against a human expert.
+2. **Make "High" mean high for the reader.** Credit notice and waiting periods, and let a reviewer pick which side they are on.
+3. **Agree on missing clauses.** Decide with our advisor which missing clauses should raise a contract's risk.
+4. **More examples of rare clause types.** More labeled examples would help most.
+
+---
+
+## 🙏 **Acknowledgements**
+
+Thank you to our Challenge Advisor, Krol Mathias, and our Coach, Harshini Donepudi, who supported our project, and to Accenture for hosting the challenge.
