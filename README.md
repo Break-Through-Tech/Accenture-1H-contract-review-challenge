@@ -11,7 +11,7 @@ A two-stage system that finds the 41 CUAD clause types in commercial contracts w
 | Erin Sur            | @erinsur      | Data exploration, visualization, overall project coordination                                     |
 | Aarabhi Kuchi       | @AarabhiRK    | Data collection, exploratory data analysis (EDA), dataset documentation                           |
 | Jeslyn Chang        | @se1yu        | Data preprocessing, feature engineering, data validation                                          |
-| Dzifa Thomas        | @dzifathomas  | Model evaluation, performance analysis, results interpretation                                    |
+| Dzifa Thomas        | @dzifathomas  |Classifier improvement experiments, hyperparameter tuning, final model training and test-set evaluation, web app redeployment                                    |
 | Safina Thapa        | @safinathapa  | Data preprocessing, NLP data preparation, rule-based risk scoring, clause validation, and testing |
 | Jackie Perales      | @jperal246    | Text-to-numbers features, baseline vs. transformer comparison, results write-up                   |
 | Avigya (Avi) Paudel | @avi161       | Model evaluation, training, optimization, exploratory data analysis (EDA)                         |
