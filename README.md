@@ -228,7 +228,7 @@ The full per-category table (Legal-BERT vs. the baseline in all 40 measurable ca
 **"High" is not yet reader-specific.** A termination-for-convenience right is a risk for one party and a benefit for the other, but the score does not know which side the reviewer is on.
 
 
---
+---
 
 ## 🔭 **Next Steps**
 
