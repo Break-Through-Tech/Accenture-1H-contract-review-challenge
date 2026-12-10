@@ -30,21 +30,75 @@ A two-stage system that finds the 41 CUAD clause types in commercial contracts w
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-**Web app (Contract Risk Review):** the reviewer-facing frontend lives in [`frontend/`](frontend/README.md) and its model inference service in [`space/`](space/README.md). See [`frontend/README.md`](frontend/README.md) to run it locally.
+### Repository layout
 
-**Notebooks and training code:**
+| Folder | What it holds |
+| --- | --- |
+| `data/` | CUAD source files and the processed, labeled chunks (already committed, no download needed) |
+| `notebooks/pipeline/` | The numbered pipeline, 01 to 05, from exploration to the final model |
+| `notebooks/experimentation/`, `notebooks/evaluation/` | Baseline, loss and tuning experiments, error analysis |
+| `results/` | Committed training, comparison and risk-validation outputs |
+| `risk_scoring/` | The rule-based risk scorer (no trained model) |
+| `validation/` | Compares risk scores with a hand ranking |
+| `frontend/` | Reviewer web app (Next.js) |
+| `space/` | Model inference service (Gradio, Hugging Face Space) |
+
+### 1. Clone and install (notebooks and risk scoring)
+
+Tested with Python 3.11 and 3.12.
 
 ```bash
-# TODO (team): confirm and fill in the exact commands below
 git clone https://github.com/Break-Through-Tech/Accenture-1H-contract-review-challenge.git
 cd Accenture-1H-contract-review-challenge
-# TODO: create environment and install dependencies (requirements file / environment.yml?)
-# TODO: how to download CUAD and where to place it
-# TODO: which notebook to run first, and where trained weights are loaded from
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install optuna   # only for notebooks/experimentation/Transformer/Loss_and_Tuning_Experiments.ipynb
 ```
 
-CUAD is available from the original authors (Hendrycks et al.) and is released under CC BY 4.0.
+### 2. Data
 
+No download is needed. The repo includes the CUAD files (`data/CUADv1.json`, `data/train_separate_questions.json`, `data/test.json`) and the processed chunks in `data/processed/` (`train_chunks_labeled.parquet`, `test_chunks_labeled.parquet`, `categories.json`, `val_titles.json`). CUAD is released under CC BY 4.0.
+
+### 3. Run the pipeline
+
+Open the notebooks in `notebooks/pipeline/` and run them in order. Paths are relative, so start Jupyter from that folder.
+
+| Notebook | Purpose |
+| --- | --- |
+| `01_data_exploration` | Inspect the train and test data |
+| `02_data_tokenization_and_chunking` | 512-token chunks with 128 overlap |
+| `03_data_labeling` | 41 yes/no labels per chunk |
+| `04_data_preparation` | Validation split by contract |
+| `05_model_training` | Train the final Legal-BERT, score the test set, write `test_predictions.parquet` |
+
+Notebook 05 is meant for a GPU (Colab). It runs the full training on a GPU and a small smoke test on CPU. The final model takes about 18 minutes on an A100. With `SKIP_FINISHED = True`, it reuses the saved results in `results/training/` instead of retraining.
+
+**Model weights.** Checkpoints are not stored in the repo (`models/` is git-ignored). To get one, retrain with notebook 05 or ask the team. The final model is served by the deployed Space (see below).
+
+### 4. Risk scoring and validation
+
+Run from the repo root.
+
+```bash
+# unit tests
+python3 -B -m unittest discover -s tests -p 'test_risk*.py' -v
+
+# compare risk scores with the hand ranking
+python3 validation/compare_rankings.py --reference validation/baseline_rankings.csv
+```
+
+Usage examples for `risk_scoring` are in [`risk_scoring/README.md`](risk_scoring/README.md). Details on the validation files are in [`validation/README.md`](validation/README.md).
+
+### 5. Web app (Contract Risk Review)
+
+Requires Node 20+.
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev          # http://localhost:3000
+```
 ---
 
 ## 🏗️ **Project Overview**
